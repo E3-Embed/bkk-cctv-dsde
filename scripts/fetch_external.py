@@ -31,11 +31,13 @@ def main(argv=None) -> int:
     p.add_argument("--raw", type=Path, default=ROOT / "data/raw/external")
     p.add_argument("--start", type=date.fromisoformat, default=DEFAULT_START)
     p.add_argument("--end", type=date.fromisoformat, default=DEFAULT_END)
+    p.add_argument("--images-index", type=Path, default=ROOT / "data/raw/image_index.csv.gz",
+                   help="from scripts/index_images.py; skipped if missing")
     p.add_argument("--offline", action="store_true", help="use cached raw responses only")
     a = p.parse_args(argv)
     if a.end < a.start:
         p.error("--end is before --start")
-    run(Config(a.cameras, a.out, a.raw, a.start, a.end, a.offline))
+    run(Config(a.cameras, a.out, a.raw, a.start, a.end, a.offline, a.images_index))
     return 0
 
 

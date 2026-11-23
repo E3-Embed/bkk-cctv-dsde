@@ -191,3 +191,69 @@ def test_main_road_beats_its_own_ramp():
          "geometry": [{"lat": 13.7, "lon": 100.5001}, {"lat": 13.7005, "lon": 100.5001}]},
     ]})
     assert osm.summarise(13.7002, 100.5, roads, [])["road_name"] == "main"
+
+
+# --- Traffy Fondue -----------------------------------------------------------
+
+from bkkcctv.external import images, traffy  # noqa: E402
+
+
+def test_traffy_categorize():
+    assert traffy.categorize("น้ำท่วมขังหน้าซอย") == "flood"
+    assert traffy.categorize("รถติดมาก สัญญาณไฟค้าง") == "traffic"
+    assert traffy.categorize("ถนนเป็นหลุมเป็นบ่อ") == "road"
+    assert traffy.categorize("หาบเร่บนทางเท้า") == "sidewalk"
+    assert traffy.categorize("ไฟดับทั้งซอย") == "light"
+    assert traffy.categorize("แมวจรจัด") == "other"
+    assert traffy.categorize(None) == "other"
+
+
+def test_traffy_to_frame_converts_utc_to_bangkok_and_cuts_window():
+    raw = [
+        {"ticket_id": "a", "timestamp": "2026-08-24 16:59:00.1+00", "coords": ["100.5", "13.7"],
+         "description": "x", "state": "s"},  # 24 Aug 23:59 ไทย -> ตัดทิ้ง
+        {"ticket_id": "b", "timestamp": "2026-08-24 17:30:00+00", "coords": ["100.5", "13.7"],
+         "description": "รถติด", "state": "s"},  # 25 Aug 00:30 ไทย
+        {"ticket_id": "b", "timestamp": "2026-08-24 17:30:00+00", "coords": ["100.5", "13.7"],
+         "description": "รถติด", "state": "s"},  # ซ้ำ
+    ]
+    df = traffy.to_frame(raw, date(2026, 8, 25), date(2026, 8, 31))
+    assert list(df["ticket_id"]) == ["b"]
+    assert df.loc[0, "reported_at"] == pd.Timestamp("2026-08-25 00:30")
+    assert df.loc[0, "lat"] == 13.7 and df.loc[0, "category"] == "traffic"
+
+
+def test_traffy_hourly_counts_rolls_three_hours(cams):
+    t0 = pd.Timestamp("2026-08-25 08:00")
+    pairs = pd.DataFrame({"camera_id": [915, 915], "time": [t0, t0 + pd.Timedelta(hours=1)],
+                          "category": ["traffic", "flood"]})
+    hours = pd.DataFrame({"camera_id": [915] * 5 + [1103],
+                          "time": [t0 + pd.Timedelta(hours=h) for h in range(5)] + [t0]})
+    out = traffy.hourly_counts(pairs, hours).set_index(["camera_id", "time"])
+    assert list(out.loc[915, "traffy_all_500m_3h"]) == [1, 2, 2, 1, 0]
+    assert list(out.loc[915, "traffy_flood_500m_3h"]) == [0, 1, 1, 1, 0]
+    assert out.loc[(1103, t0), "traffy_all_500m_3h"] == 0
+
+
+# --- images ------------------------------------------------------------------
+
+def test_image_parse_and_blank_flag():
+    rows = images.index_rows([
+        ("915/915_TF-KS-01-วงเวียนใหญ่_วงเวียนใหญ่_20260825_061012.jpg", 25000),
+        ("915/915_TF-KS-01-วงเวียนใหญ่_วงเวียนใหญ่_20260825_072000.jpg", 1403),
+        ("915/.DS_Store", 10),
+    ])
+    assert len(rows) == 2
+    assert rows.loc[0, "captured_at"] == pd.Timestamp("2026-08-25 06:10:12")
+    assert list(rows["is_blank"]) == [False, True]
+
+
+def test_image_link_uses_floored_hour():
+    img = images.index_rows([("1103/1103_a_b_20260825_085959.jpg", 30000)])
+    ch = pd.DataFrame({"camera_id": [1103, 1103],
+                       "time": pd.to_datetime(["2026-08-25 08:00", "2026-08-25 09:00"]),
+                       "precipitation": [1.0, 0.0]})
+    out = images.link(img, ch)
+    assert out.loc[0, "precipitation"] == 1.0
+    cov = images.coverage(img)
+    assert cov.loc[0, "n_images"] == 1 and cov.loc[0, "n_blank"] == 0
