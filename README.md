@@ -8,7 +8,7 @@
 
 | ส่วน | สถานะ | รายละเอียด |
 |---|---|---|
-| Required: Web scraping (≥ 3 แหล่ง) | ✅ เสร็จ (5 แหล่ง) | [docs/external_data.md](docs/external_data.md) |
+| Required: Web scraping (≥ 3 แหล่ง) | เสร็จ (5 แหล่ง) | [docs/external_data.md](docs/external_data.md) |
 | 1. Data Engineering (cleansing, preparation, workflow) | ⬜ | |
 | 2. Data Science (วิเคราะห์ pattern / insight) | ⬜ | |
 | 3. BI Dashboard | ⬜ | |
