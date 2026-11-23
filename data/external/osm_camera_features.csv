@@ -1,0 +1,101 @@
+camera_id,road_name,road_name_en,road_class,road_lanes,road_oneway,road_maxspeed,road_is_bridge,n_named_roads_60m,is_intersection,n_amenity_300m,n_shop_300m,n_bus_stop_300m,n_school_300m,n_hospital_300m,n_rail_station_300m,nearest_station,nearest_station_m
+11,ถนนดินแดง,Din Daeng Road,primary,2,True,60,True,2,True,39,27,4,2,0,0,,
+18,ถนนประดิพัทธ์,Pradiphat Road,secondary,4,False,50,False,4,True,5,0,8,0,0,0,,
+26,ถนนพระรามที่ 3,Rama III Road,primary,3,True,80,True,3,True,10,2,2,1,0,0,,
+32,ถนนอินทรพิทักษ์,Intharaphithak Road,primary,,True,,False,2,True,3,1,3,1,0,0,,
+36,ถนนราชพฤกษ์,Ratchaphruek Road,primary,3,True,,True,2,True,9,6,6,0,1,1,Talat Phlu,150
+68,ถนนวรจักร,Worachak Road,secondary,6,False,40,False,1,False,29,25,5,2,0,0,,
+70,ถนนสามเสน,Sam Sen Road,secondary,,False,40,False,1,False,86,70,7,2,0,0,,
+75,ทางพิเศษเฉลิมมหานคร,Chaloem Mahanakhon Expressway,motorway,3,True,100,True,3,True,17,7,8,0,0,0,,
+82,ถนนราชปรารภ,Ratchaprarop Road,secondary,,False,60,False,1,False,26,15,3,0,0,1,Ratchaprarop,179
+88,ถนนจันทน์,Chan Road,secondary,4,False,50,False,2,True,15,7,0,1,0,0,,
+112,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,2,True,25,11,2,0,0,0,,
+118,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,2,True,60,False,2,True,31,17,2,0,0,1,Sutthisan,36
+119,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,2,True,60,False,2,True,30,17,2,0,0,1,Sutthisan,24
+120,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,2,True,60,False,2,True,32,17,2,0,0,1,Sutthisan,41
+123,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,2,True,60,True,2,True,14,5,3,0,0,1,Lat Phrao,182
+124,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,2,True,60,True,2,True,15,4,1,0,0,1,Lat Phrao,156
+125,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,2,True,60,True,2,True,14,5,3,0,0,1,Lat Phrao,172
+126,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,1,False,1,0,2,0,0,0,,
+127,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,1,False,1,0,2,0,0,0,,
+135,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,1,False,0,0,3,0,0,0,,
+136,ถนนลาดพร้าว,Lat Phrao Road,primary,3,True,60,False,1,False,21,11,3,0,0,0,,
+137,ถนนลาดพร้าว,Lat Phrao Road,primary,3,True,60,False,1,False,21,11,3,0,0,0,,
+139,ถนนพหลโยธิน,Phahon Yothin Road,primary,,True,80,False,1,False,21,26,4,1,0,1,Ha Yaek Lat Phrao,198
+141,ทางยกระดับอุตราภิมุข,Don Mueang Tollway,motorway,3,True,,True,2,True,21,12,2,1,0,0,,
+150,ทางพิเศษศรีรัช,Sirat Expressway,motorway,3,True,100,True,3,True,26,6,3,1,2,0,,
+158,ถนนเจริญนคร,Charoen Nakhon Road,secondary,,False,60,False,1,False,6,5,2,2,0,0,,
+169,ถนนวงศ์สว่าง,Wong Sawang Road,primary,3,True,60,False,1,False,5,2,4,2,0,0,,
+170,ถนนพหลโยธิน,Phahon Yothin Road,primary,,True,60,False,1,False,39,6,3,0,1,0,,
+176,ถนนพหลโยธิน,Phahon Yothin Road,primary,3,True,60,False,2,True,42,11,4,1,0,2,Mo Chit,121
+177,ถนนพหลโยธิน,Phahon Yothin Road,primary,3,True,60,False,2,True,47,14,4,1,0,2,Mo Chit,138
+178,ถนนพหลโยธิน,Phahon Yothin Road,primary,3,True,60,False,1,False,14,3,3,0,1,0,,
+179,ถนนพหลโยธิน,Phahon Yothin Road,primary,3,True,60,False,1,False,14,3,3,0,1,0,,
+186,ทางพิเศษเฉลิมมหานคร,Chaloem Mahanakhon Expressway,motorway,3,True,100,True,2,True,60,30,6,0,0,0,,
+188,ถนนพระรามที่ 3,Rama III Road,primary,2,True,,False,1,False,6,3,4,1,0,0,,
+194,ถนนสาทรใต้,Sathon Tai Road,primary,4,True,60,False,2,True,54,12,5,2,1,0,,
+196,ถนนนราธิวาสราชนครินทร์,Naradhiwas Rajanagarindra Road,primary,5,True,60,False,1,False,39,4,4,0,0,0,,
+206,ถนนนราธิวาสราชนครินทร์,Naradhiwas Rajanagarindra Road,primary,5,True,60,False,2,True,13,4,8,0,0,0,,
+211,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,1,False,40,12,2,0,0,0,,
+212,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,1,False,32,13,2,0,0,1,Thailand Cultural Centre,240
+215,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,1,False,15,8,2,2,0,0,,
+219,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,1,False,20,11,2,2,0,0,,
+224,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,2,True,5,1,3,0,0,0,,
+225,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,2,True,5,1,3,0,0,0,,
+228,ถนนหลวง,Luang Road,tertiary,4,True,40,False,1,False,37,34,6,2,1,0,,
+230,ถนนพระรามที่ 5,Rama V Road,secondary,4,False,,False,1,False,17,9,6,2,0,0,,
+233,ถนนพระรามที่ 5,Rama V Road,secondary,4,False,,False,1,False,3,0,1,1,0,0,,
+239,ถนนพญาไท,Phaya Thai Road,primary,4,True,60,False,1,False,83,3,10,4,0,0,,
+250,ถนนเพชรบุรี,Phetchaburi Road,primary,,True,60,False,1,False,25,4,2,0,0,1,Phetchaburi,286
+251,ถนนเพชรบุรี,Phetchaburi Road,primary,,False,30,False,1,False,7,1,4,1,1,0,,
+256,ถนนเพชรบุรี,Phetchaburi Road,primary,,True,60,False,1,False,40,15,3,0,1,0,,
+277,ถนนพญาไท,Phaya Thai Road,primary,3,True,60,False,3,True,57,31,8,2,1,1,Victory Monument,244
+301,ถนนนครราชสีมา,Nakhon Ratchasima Road,secondary,,False,30,False,2,True,12,1,4,2,0,0,,
+332,ถนนนครไชยศรี,Nakhon Chai Si Road,secondary,4,False,,False,2,True,12,3,6,2,0,0,,
+363,ถนนพระรามที่ 5,Rama V Road,secondary,4,False,,False,2,True,13,2,2,3,0,0,,
+370,ถนนสามเสน,Sam Sen Road,secondary,,False,50,False,3,True,103,99,10,2,0,0,,
+371,ถนนสามเสน,Sam Sen Road,secondary,,False,50,False,3,True,105,103,10,2,0,0,,
+395,ถนนบำรุงเมือง,Bamrung Mueang Road,secondary,,True,40,False,2,True,119,119,8,2,0,0,,
+411,ถนนพระอาทิตย์,Phra Athit Road,tertiary,2,False,40,False,1,False,129,36,6,3,0,0,,
+412,ถนนพระอาทิตย์,Phra Athit Road,tertiary,2,False,40,False,1,False,129,36,6,3,0,0,,
+413,ถนนตะนาว,Tanao Road,tertiary,2,False,30,False,1,False,154,171,2,2,1,0,,
+414,สะพานพระพุทธยอดฟ้า,Memorial Bridge,secondary,,False,60,True,2,True,29,5,3,1,0,0,,
+432,ถนนพระรามที่ 4,Rama IV Road,primary,1,True,,True,3,True,246,85,6,3,0,1,Sam Yan,138
+500,ถนนเพชรบุรี,Phetchaburi Road,primary,,True,60,False,3,True,72,32,3,0,0,0,,
+529,ถนนบรมราชชนนี,Borommaratchachonnani Road,trunk,3,True,80,False,4,True,1,0,3,0,0,0,,
+542,ถนนหลังสวน,Lang Suan Road,tertiary,4,True,50,False,2,True,40,14,4,1,0,0,,
+546,ถนนพิษณุโลก,Phitsanulok Road,secondary,,True,50,False,2,True,8,0,7,3,0,0,,
+556,ถนนสามเสน,Sam Sen Road,secondary,,True,,False,2,True,15,10,3,2,0,0,,
+569,ถนนจักรพรรดิพงษ์,Chakkraphatdiphong Road,secondary,,False,40,False,3,True,11,3,10,0,0,0,,
+572,ทางคู่ขนานลอยฟ้าบรมราชชนนี,Borommaratchachonnani Elevated Highway,primary,2,True,80,True,3,True,1,1,6,0,0,0,,
+576,ถนนจักรพงษ์,Chakrabongse Road,secondary,4,True,40,False,3,True,255,102,8,2,0,0,,
+595,ถนนประชาธิปก,Prajadhipok Road,primary,4,True,60,False,2,True,6,3,5,0,1,0,,
+599,ถนนสุรศักดิ์,Surasak Road,secondary,4,True,40,False,3,True,101,68,7,1,2,0,,
+603,ถนนนราธิวาสราชนครินทร์,Naradhiwas Rajanagarindra Road,secondary,4,True,40,False,2,True,146,51,4,1,0,0,,
+604,ถนนนราธิวาสราชนครินทร์,Naradhiwas Rajanagarindra Road,secondary,4,True,40,False,2,True,159,53,5,1,0,0,,
+619,ถนนพระรามที่ 4,Rama IV Road,primary,1,True,,True,3,True,146,36,7,1,0,1,Sala Daeng,288
+630,ถนนพระรามที่ 5,Rama V Road,secondary,4,False,,False,3,True,8,0,7,1,0,0,,
+913,ถนนเจริญกรุง,Charoen Krung Road,primary,4,True,50,False,3,True,46,56,6,2,0,0,,
+915,ถนนอินทรพิทักษ์,Intharaphithak Road,primary,,True,,False,2,True,38,15,6,0,0,1,Wongwian Yai,242
+938,ทางพิเศษศรีรัช,Sirat Expressway,motorway,3,True,,True,3,True,2,1,5,0,0,0,,
+939,ถนนรามคำแหง,Ramkhamhaeng Road,primary,,True,30,False,2,True,10,3,3,0,0,0,,
+1028,ถนนประดิพัทธ์,Pradiphat Road,secondary,4,False,50,False,4,True,5,0,8,0,0,0,,
+1039,ถนนจักรพรรดิพงษ์,Chakkraphatdiphong Road,secondary,4,False,40,False,1,False,30,7,8,2,0,0,,
+1060,ถนนกรุงเกษม,Krung Kasem Road,secondary,3,True,30,False,2,True,31,8,7,1,0,0,,
+1063,ถนนพระรามที่ 5,Rama V Road,secondary,4,False,,False,1,False,3,0,1,1,0,0,,
+1070,ถนนพหลโยธิน,Phahon Yothin Road,primary,3,True,60,False,2,True,24,4,3,0,0,0,,
+1071,ถนนพหลโยธิน,Phahon Yothin Road,primary,3,True,60,False,4,True,91,79,1,0,0,0,,
+1076,ถนนราชพฤกษ์,Ratchaphruek Road,primary,,True,,True,1,False,7,3,0,1,0,1,Pho Nimit,255
+1078,ถนนเจริญนคร,Charoen Nakhon Road,secondary,3,True,60,False,1,False,30,28,4,1,0,1,Charoen Nakhon,280
+1103,ถนนราชพฤกษ์,Ratchaphruek Road,primary,3,True,,True,1,False,8,3,6,1,1,0,,
+1112,ทางยกระดับอุตราภิมุข,Don Mueang Tollway,motorway,3,True,,True,3,True,5,9,2,0,0,0,,
+1132,ถนนเจริญนคร,Charoen Nakhon Road,secondary,3,True,60,False,1,False,31,28,4,1,0,1,Charoen Nakhon,279
+1188,ถนนกาญจนาภิเษก,Kanchanaphisek Road,trunk,,True,,True,5,True,3,0,0,0,0,0,,
+1195,ถนนพระรามที่ 3,Rama III Road,primary,3,True,80,True,3,True,10,3,2,1,0,0,,
+1361,ถนนสามเสน,Sam Sen Road,secondary,,False,40,False,1,False,89,69,6,2,0,0,,
+1362,ถนนนครไชยศรี,Nakhon Chai Si Road,secondary,4,False,,False,4,True,4,0,5,0,0,0,,
+1368,ถนนพิษณุโลก,Phitsanulok Road,secondary,,True,50,False,2,True,8,0,6,3,0,0,,
+1408,ถนนรัชดาภิเษก,Ratchadaphisek Road,primary,4,True,60,False,2,True,25,12,2,0,0,0,,
+1589,ถนนบำรุงเมือง,Bamrung Mueang Road,primary,,True,50,False,3,True,36,27,6,1,0,0,,
+1804,ถนนอ่อนนุช,On Nut Road,primary,4,True,,False,2,True,0,1,0,0,0,0,,
+1815,ถนนพระราม 9,Rama IX Road,primary,2,True,50,True,3,True,32,14,3,0,0,1,Phra Ram 9,214
