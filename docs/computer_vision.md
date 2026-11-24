@@ -59,6 +59,8 @@ Undo เปลี่ยนภาพ/กล้อง ย่อหน้าต่�
 
 ## Image processing pipeline v1
 
+เครื่องมือสร้าง ground truth และวัดประสิทธิภาพ: [annotation_evaluation.md](annotation_evaluation.md)
+
 Subtasks ของ pipeline รุ่นแรก:
 
 - [x] ตรวจ decode ภาพจริง, ภาพ uniform, ROI หาย/สัดส่วนภาพเปลี่ยน และวัดคุณภาพใน ROI

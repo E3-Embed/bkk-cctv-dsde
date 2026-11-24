@@ -1,0 +1,16 @@
+{
+  "captured_at": "2026-11-25T01:54:15.994154+07:00",
+  "source_run": "data/interim/cv/yolo_motorcycle015",
+  "files_sha256": {
+    "detections.jsonl": "310878b28bb620a04d2d3db716fab667bfd02ab0f87bcca7602410b7fa9a9734",
+    "ground_truth.json": "a98dd9aa62ab7303cf577f087ecb98c9af7a3b19f55353eb8fffb58c23d99dec",
+    "image_cv.csv": "2a67398564be3a01b1ec7c5e3fd89281a7f0038f3d0a6ba28033eb85f04709ff",
+    "metrics.json": "9fc571007f80a9153c90ff2cdc66c71457f09fd54c5fb23ad6afe51504e9b366",
+    "per_image.csv": "ed1bc41939280b498f6bccae7bf893fabc716684c10b2a519b0ec91819062df7",
+    "run.json": "f94f9506fc2f6570bf818c97714152e6132d2d76306f68db6f65964cc66a5c20"
+  },
+  "evaluator_sha256": {
+    "src/bkkcctv/vision/evaluation.py": "1806e70ef08f8dfe651461db6c34d863a3a274fc9aaf82be9ad6506d166f7dfa",
+    "scripts/evaluate_cv.py": "00d31d5df046993adcb18ceb264c5c13b33f4adc49271dbd12c7c7f294509b21"
+  }
+}

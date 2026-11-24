@@ -33,6 +33,7 @@ python -m pytest -q
 
 เครื่องมือวาดพื้นที่นับรถ (ROI): ดู [docs/computer_vision.md](docs/computer_vision.md)
 Image pipeline **v1** (quality audit, preprocessing, YOLO, review และ resume): `python scripts/process_images.py --help`
+Annotate รถและวัดผล pipeline: [docs/annotation_evaluation.md](docs/annotation_evaluation.md)
 
 ```
 data/
