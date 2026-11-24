@@ -31,6 +31,8 @@ python -m pytest -q
 
 ## โครงสร้าง repo
 
+เครื่องมือวาดพื้นที่นับรถ (ROI): ดู [docs/computer_vision.md](docs/computer_vision.md)
+
 ```
 data/
   raw/          ข้อมูลต้นทาง + คำตอบดิบจาก API (data/raw/external/)
