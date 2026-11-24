@@ -32,6 +32,7 @@ python -m pytest -q
 ## โครงสร้าง repo
 
 เครื่องมือวาดพื้นที่นับรถ (ROI): ดู [docs/computer_vision.md](docs/computer_vision.md)
+Image pipeline **v1** (quality audit, preprocessing, YOLO, review และ resume): `python scripts/process_images.py --help`
 
 ```
 data/

@@ -1,0 +1,2 @@
+-r requirements-cv.txt
+ultralytics>=8.4
