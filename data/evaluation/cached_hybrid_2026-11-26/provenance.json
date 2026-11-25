@@ -1,0 +1,16 @@
+{
+  "labels_sha256": "a98dd9aa62ab7303cf577f087ecb98c9af7a3b19f55353eb8fffb58c23d99dec",
+  "source_detections_sha256": {
+    "A": "a2fa3116cfc77dcb7944bbfa523c30481cbaf709f5e4238addf813ed5cbd4371",
+    "B": "3fdb54f0ac39851be1563fb43dc0721bfc38e57aa4bec7ba871447f7a4369dc7",
+    "bicubic": "b41508532614f91bf1be21f035d5bf9f00d975a6e203112f8430a2f3cf8747de",
+    "H_sahi_motorcycle": "001905f212ad45972fef9ff1fdb5f92d6c3cc8ca27cd56670f7287cec4aa97a7",
+    "X_bicubic_motorcycle_union": "e64cecd7af95507327622c97a005327fc220f48bf14cc1e497c850c732abc169"
+  },
+  "fusion_seconds_both_variants": 0.0011210000375285745,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 42,
+  "exploratory_nms_input_motorcycles": 183,
+  "exploratory_nms_output_motorcycles": 99,
+  "timing_scope": "Cached accuracy only. Fusion time excludes reads, evaluation and inference. H retains all B slices and costs historical B inference plus negligible class selection; no speedup claim."
+}
