@@ -1,0 +1,26 @@
+{
+  "signature": "1341db1a8319e6e5d7a19dd33d2149236142b8eb8ab6f550cb46ec57f585751c",
+  "summary": {
+    "model": "yolo26s",
+    "imgsz": 640,
+    "count_mae": 2.7676767676767677,
+    "count_rmse": 4.1145221993924075,
+    "count_bias": -2.1414141414141414,
+    "precision": 0.6968503937007874,
+    "recall": 0.49166666666666664,
+    "f1": 0.5765472312703583,
+    "motorcycle_recall": 0.18141592920353983,
+    "truck_precision": 0.13157894736842105,
+    "images_timed": 100,
+    "images_evaluated": 99,
+    "pipeline_failures": 0,
+    "detector_mean_ms": 64.02852999861352,
+    "detector_median_ms": 64.23280003946275,
+    "detector_p95_ms": 68.73359991586767,
+    "pipeline_seconds": 6.939302699989639,
+    "cpu_threads": 4,
+    "warmup_predictions": 3,
+    "run_id": "2198ff6af206dab784abe1106e362e1086fc21c44f22a61b2fb0d75d122b0bd1"
+  },
+  "timing_scope": "CPU wall time for detector call incl preprocessing, inference and postprocessing; excludes model load and three warmups; pipeline_seconds includes quality and export"
+}

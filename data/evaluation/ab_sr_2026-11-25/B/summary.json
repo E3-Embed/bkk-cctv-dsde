@@ -1,0 +1,12 @@
+{
+  "images": 100,
+  "quality_status": {
+    "needs_review": 83,
+    "valid": 17
+  },
+  "processing_status": {
+    "done": 100
+  },
+  "review_queue": 83,
+  "run_id": "27927f71211adbb5f3382b120448e90cecd2e5ccff17ba8126283273c18a9027"
+}

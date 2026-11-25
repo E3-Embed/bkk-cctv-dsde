@@ -1,0 +1,28 @@
+{
+  "signature": "72f7ec308740ac9d41c737b612591035e4c214d03e8074e8c9d9922e3727296d",
+  "summary": {
+    "method": "A",
+    "description": "Original",
+    "count_mae": 2.393939393939394,
+    "count_bias": -0.9797979797979798,
+    "precision": 0.6436597110754414,
+    "recall": 0.5569444444444445,
+    "f1": 0.5971705137751303,
+    "motorcycle_precision": 0.4868421052631579,
+    "motorcycle_recall": 0.16371681415929204,
+    "motorcycle_mae": 1.5555555555555556,
+    "tiny_motorcycle_recall": 0.014084507042253521,
+    "mean_prepare_ms": 0.16058600042015267,
+    "mean_detector_ms": 58.45797899644822,
+    "mean_total_ms": 58.63150799414143,
+    "p95_total_ms": 65.83223001216538,
+    "mean_crop_fraction": 1.0,
+    "images_evaluated": 99,
+    "images_timed": 100,
+    "pipeline_failures": 0,
+    "pipeline_wall_this_invocation_seconds": 6.456382500007749,
+    "resumed": false,
+    "run_id": "10d2468fa58c975ca33f301e1b15b9205823a458a39e90fdb9a9e21621bacaac"
+  },
+  "timing": "CPU4/FP32; 3 warmups excluded; conversion+SR/crop+YOLO+box restoration; excludes disk IO"
+}

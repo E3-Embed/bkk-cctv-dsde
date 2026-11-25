@@ -1,0 +1,87 @@
+{
+  "prediction_run_id": "4c773effd171f26726c692f2198da3e33dc0a2e64e6251a7c417ab119206e899",
+  "label_source_run_id": "8724a44e0c4b58850fa8170acea29888881fd64ad264c0435d1acf0bc291c4f4",
+  "sample_images": 100,
+  "evaluated_images": 99,
+  "unusable_images": 1,
+  "unannotated_images": 0,
+  "pipeline_failures": 0,
+  "failure_policy": "no predictions; GT vehicles become false negatives",
+  "iou_threshold": 0.5,
+  "matching": "confidence-descending same-class greedy one-to-one",
+  "scope": "ROI; raw predictions at saved thresholds; no human corrections; not mAP",
+  "count_metrics": {
+    "car": {
+      "mae": 1.6767676767676767,
+      "rmse": 2.335496832484569,
+      "bias": -0.12121212121212122,
+      "exact_count_rate": 0.26262626262626265
+    },
+    "motorcycle": {
+      "mae": 1.595959595959596,
+      "rmse": 2.570225788926064,
+      "bias": -1.5353535353535352,
+      "exact_count_rate": 0.37373737373737376
+    },
+    "bus": {
+      "mae": 0.1111111111111111,
+      "rmse": 0.3333333333333333,
+      "bias": 0.050505050505050504,
+      "exact_count_rate": 0.8888888888888888
+    },
+    "truck": {
+      "mae": 0.494949494949495,
+      "rmse": 1.1236664374387368,
+      "bias": 0.45454545454545453,
+      "exact_count_rate": 0.7272727272727273
+    },
+    "total": {
+      "mae": 2.404040404040404,
+      "rmse": 3.369500757313367,
+      "bias": -1.1515151515151516,
+      "exact_count_rate": 0.1717171717171717
+    }
+  },
+  "detection_metrics": {
+    "car": {
+      "tp": 330,
+      "fp": 130,
+      "fn": 142,
+      "precision": 0.717391304347826,
+      "recall": 0.6991525423728814,
+      "f1": 0.7081545064377682
+    },
+    "motorcycle": {
+      "tp": 42,
+      "fp": 32,
+      "fn": 184,
+      "precision": 0.5675675675675675,
+      "recall": 0.18584070796460178,
+      "f1": 0.28
+    },
+    "bus": {
+      "tp": 11,
+      "fp": 9,
+      "fn": 4,
+      "precision": 0.55,
+      "recall": 0.7333333333333333,
+      "f1": 0.6285714285714286
+    },
+    "truck": {
+      "tp": 5,
+      "fp": 47,
+      "fn": 2,
+      "precision": 0.09615384615384616,
+      "recall": 0.7142857142857143,
+      "f1": 0.1694915254237288
+    },
+    "micro": {
+      "tp": 388,
+      "fp": 218,
+      "fn": 332,
+      "precision": 0.6402640264026402,
+      "recall": 0.5388888888888889,
+      "f1": 0.5852187028657617
+    }
+  }
+}

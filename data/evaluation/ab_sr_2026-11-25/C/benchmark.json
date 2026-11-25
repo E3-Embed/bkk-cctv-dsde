@@ -1,0 +1,28 @@
+{
+  "signature": "3755f93ba9e11976ebcf0f1795fe429e9f19d30b3f8122a3635a397c3b81d577",
+  "summary": {
+    "method": "C",
+    "description": "Real-ESRGAN 2x",
+    "count_mae": 2.414141414141414,
+    "count_bias": -0.2727272727272727,
+    "precision": 0.6075036075036075,
+    "recall": 0.5847222222222223,
+    "f1": 0.5958952583156405,
+    "motorcycle_precision": 0.5568181818181818,
+    "motorcycle_recall": 0.2168141592920354,
+    "motorcycle_mae": 1.595959595959596,
+    "tiny_motorcycle_recall": 0.028169014084507043,
+    "mean_prepare_ms": 2353.4676470060367,
+    "mean_detector_ms": 56.23229199904017,
+    "mean_total_ms": 2409.714133007219,
+    "p95_total_ms": 2590.4741700098384,
+    "mean_crop_fraction": 1.0,
+    "images_evaluated": 99,
+    "images_timed": 100,
+    "pipeline_failures": 0,
+    "pipeline_wall_this_invocation_seconds": 241.58336069993675,
+    "resumed": false,
+    "run_id": "0685f1beaa8cd7804971b59c34f0f189964fd6c30ba5125532906edf3120904a"
+  },
+  "timing": "CPU4/FP32; 3 warmups excluded; conversion+SR/crop+YOLO+box restoration; excludes disk IO"
+}

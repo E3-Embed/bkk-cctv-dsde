@@ -1,0 +1,87 @@
+{
+  "prediction_run_id": "0685f1beaa8cd7804971b59c34f0f189964fd6c30ba5125532906edf3120904a",
+  "label_source_run_id": "8724a44e0c4b58850fa8170acea29888881fd64ad264c0435d1acf0bc291c4f4",
+  "sample_images": 100,
+  "evaluated_images": 99,
+  "unusable_images": 1,
+  "unannotated_images": 0,
+  "pipeline_failures": 0,
+  "failure_policy": "no predictions; GT vehicles become false negatives",
+  "iou_threshold": 0.5,
+  "matching": "confidence-descending same-class greedy one-to-one",
+  "scope": "ROI; raw predictions at saved thresholds; no human corrections; not mAP",
+  "count_metrics": {
+    "car": {
+      "mae": 1.707070707070707,
+      "rmse": 2.5246261849504323,
+      "bias": 0.7171717171717171,
+      "exact_count_rate": 0.2828282828282828
+    },
+    "motorcycle": {
+      "mae": 1.595959595959596,
+      "rmse": 2.5623537159526912,
+      "bias": -1.393939393939394,
+      "exact_count_rate": 0.37373737373737376
+    },
+    "bus": {
+      "mae": 0.06060606060606061,
+      "rmse": 0.24618298195866548,
+      "bias": 0.0,
+      "exact_count_rate": 0.9393939393939394
+    },
+    "truck": {
+      "mae": 0.4444444444444444,
+      "rmse": 1.063632046956621,
+      "bias": 0.40404040404040403,
+      "exact_count_rate": 0.7373737373737373
+    },
+    "total": {
+      "mae": 2.414141414141414,
+      "rmse": 3.4421628155107435,
+      "bias": -0.2727272727272727,
+      "exact_count_rate": 0.1717171717171717
+    }
+  },
+  "detection_metrics": {
+    "car": {
+      "tp": 356,
+      "fp": 187,
+      "fn": 116,
+      "precision": 0.6556169429097606,
+      "recall": 0.7542372881355932,
+      "f1": 0.7014778325123153
+    },
+    "motorcycle": {
+      "tp": 49,
+      "fp": 39,
+      "fn": 177,
+      "precision": 0.5568181818181818,
+      "recall": 0.2168141592920354,
+      "f1": 0.31210191082802546
+    },
+    "bus": {
+      "tp": 12,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8
+    },
+    "truck": {
+      "tp": 4,
+      "fp": 43,
+      "fn": 3,
+      "precision": 0.0851063829787234,
+      "recall": 0.5714285714285714,
+      "f1": 0.14814814814814814
+    },
+    "micro": {
+      "tp": 421,
+      "fp": 272,
+      "fn": 299,
+      "precision": 0.6075036075036075,
+      "recall": 0.5847222222222223,
+      "f1": 0.5958952583156405
+    }
+  }
+}

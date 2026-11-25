@@ -1,0 +1,2 @@
+-r requirements-yolo.txt
+spandrel==0.4.2

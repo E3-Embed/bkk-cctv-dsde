@@ -1,0 +1,28 @@
+{
+  "signature": "160ca4f72e67c712e33e8d12de61ec5d12324b98595e3c0cecb66265cd5fd468",
+  "summary": {
+    "method": "E",
+    "description": "ROI crop + context + Real-ESRGAN 2x",
+    "count_mae": 2.505050505050505,
+    "count_bias": -0.3434343434343434,
+    "precision": 0.5932944606413995,
+    "recall": 0.5652777777777778,
+    "f1": 0.5789473684210527,
+    "motorcycle_precision": 0.524390243902439,
+    "motorcycle_recall": 0.1902654867256637,
+    "motorcycle_mae": 1.595959595959596,
+    "tiny_motorcycle_recall": 0.014084507042253521,
+    "mean_prepare_ms": 1633.3243900036905,
+    "mean_detector_ms": 58.08362599462271,
+    "mean_total_ms": 1691.4222970011178,
+    "p95_total_ms": 2307.747084944276,
+    "mean_crop_fraction": 0.7531876932270457,
+    "images_evaluated": 99,
+    "images_timed": 100,
+    "pipeline_failures": 0,
+    "pipeline_wall_this_invocation_seconds": 169.73275570000987,
+    "resumed": false,
+    "run_id": "c9b7c9b233def9eb3e572fb309208368993d5d9ee9238120b6c20567cbef6f65"
+  },
+  "timing": "CPU4/FP32; 3 warmups excluded; conversion+SR/crop+YOLO+box restoration; excludes disk IO"
+}

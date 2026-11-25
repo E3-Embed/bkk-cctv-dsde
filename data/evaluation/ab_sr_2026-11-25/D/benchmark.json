@@ -1,0 +1,28 @@
+{
+  "signature": "35db05aedbd0d851daf260e42a00536b14cb6051a5a0dbd174d8df199cfbb54a",
+  "summary": {
+    "method": "D",
+    "description": "ROI crop + context",
+    "count_mae": 2.404040404040404,
+    "count_bias": -1.1515151515151516,
+    "precision": 0.6402640264026402,
+    "recall": 0.5388888888888889,
+    "f1": 0.5852187028657617,
+    "motorcycle_precision": 0.5675675675675675,
+    "motorcycle_recall": 0.18584070796460178,
+    "motorcycle_mae": 1.595959595959596,
+    "tiny_motorcycle_recall": 0.014084507042253521,
+    "mean_prepare_ms": 0.16743399784900206,
+    "mean_detector_ms": 51.54573000734672,
+    "mean_total_ms": 51.725053996779025,
+    "p95_total_ms": 67.41536495974287,
+    "mean_crop_fraction": 0.7531876932270457,
+    "images_evaluated": 99,
+    "images_timed": 100,
+    "pipeline_failures": 0,
+    "pipeline_wall_this_invocation_seconds": 5.693550100084394,
+    "resumed": false,
+    "run_id": "4c773effd171f26726c692f2198da3e33dc0a2e64e6251a7c417ab119206e899"
+  },
+  "timing": "CPU4/FP32; 3 warmups excluded; conversion+SR/crop+YOLO+box restoration; excludes disk IO"
+}

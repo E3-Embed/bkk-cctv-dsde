@@ -1,0 +1,28 @@
+{
+  "signature": "4ecc372af18dd8397e383c87b04c6edee9fef982188f4ed898473ab6eba62494",
+  "summary": {
+    "method": "B",
+    "description": "Bicubic 2x",
+    "count_mae": 2.5555555555555554,
+    "count_bias": -1.4848484848484849,
+    "precision": 0.6945898778359512,
+    "recall": 0.5527777777777778,
+    "f1": 0.6156225831399845,
+    "motorcycle_precision": 0.6266666666666667,
+    "motorcycle_recall": 0.2079646017699115,
+    "motorcycle_mae": 1.5858585858585859,
+    "tiny_motorcycle_recall": 0.014084507042253521,
+    "mean_prepare_ms": 0.712739004520699,
+    "mean_detector_ms": 58.41559599968605,
+    "mean_total_ms": 59.14076799759641,
+    "p95_total_ms": 67.20489499275573,
+    "mean_crop_fraction": 1.0,
+    "images_evaluated": 99,
+    "images_timed": 100,
+    "pipeline_failures": 0,
+    "pipeline_wall_this_invocation_seconds": 6.462903799954802,
+    "resumed": false,
+    "run_id": "27927f71211adbb5f3382b120448e90cecd2e5ccff17ba8126283273c18a9027"
+  },
+  "timing": "CPU4/FP32; 3 warmups excluded; conversion+SR/crop+YOLO+box restoration; excludes disk IO"
+}
