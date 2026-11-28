@@ -1,0 +1,13 @@
+{
+  "images": 60704,
+  "quality_status": {
+    "needs_review": 40802,
+    "valid": 19902
+  },
+  "processing_status": {
+    "done": 60204,
+    "roi_mismatch": 500
+  },
+  "review_queue": 41797,
+  "run_id": "a5eb321442ec17e59810a661928074eba81c2bcfe731a2f429e2c1b86cbdba69"
+}
