@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "motorcycle_conf": 0.2,
+    "other_conf": 0.05,
+    "count_mae": 2.136842105263158,
+    "bias": 0.11578947368421053,
+    "motorcycle_mae": 1.8
+  },
+  "finetuned": {
+    "motorcycle_conf": 0.25,
+    "other_conf": 0.1,
+    "count_mae": 1.4631578947368422,
+    "bias": -0.24210526315789474,
+    "motorcycle_mae": 0.8947368421052632
+  }
+}

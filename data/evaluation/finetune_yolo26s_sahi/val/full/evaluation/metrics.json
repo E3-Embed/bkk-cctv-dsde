@@ -1,0 +1,87 @@
+{
+  "prediction_run_id": "4066da36934c3805db986ef6be6205e7ff82a1b17c0ff327371cff0bb18d0657",
+  "label_source_run_id": "c33d15be1557f050178a4e1b0b9d28ee594cdab2522f67ac3a42245f3f843490",
+  "sample_images": 95,
+  "evaluated_images": 95,
+  "unusable_images": 0,
+  "unannotated_images": 0,
+  "pipeline_failures": 0,
+  "failure_policy": "no predictions; GT vehicles become false negatives",
+  "iou_threshold": 0.5,
+  "matching": "confidence-descending same-class greedy one-to-one",
+  "scope": "ROI; raw predictions at saved thresholds; no human corrections; not mAP",
+  "count_metrics": {
+    "car": {
+      "mae": 0.8526315789473684,
+      "rmse": 1.497366108591314,
+      "bias": -0.07368421052631578,
+      "exact_count_rate": 0.5263157894736842
+    },
+    "motorcycle": {
+      "mae": 0.8947368421052632,
+      "rmse": 1.9221698265515623,
+      "bias": -0.09473684210526316,
+      "exact_count_rate": 0.5368421052631579
+    },
+    "bus": {
+      "mae": 0.07368421052631578,
+      "rmse": 0.30779350562554625,
+      "bias": -0.031578947368421054,
+      "exact_count_rate": 0.9368421052631579
+    },
+    "truck": {
+      "mae": 0.25263157894736843,
+      "rmse": 0.5803810000880093,
+      "bias": -0.042105263157894736,
+      "exact_count_rate": 0.7894736842105263
+    },
+    "total": {
+      "mae": 1.4631578947368422,
+      "rmse": 2.5608386784102795,
+      "bias": -0.24210526315789474,
+      "exact_count_rate": 0.3368421052631579
+    }
+  },
+  "detection_metrics": {
+    "car": {
+      "tp": 380,
+      "fp": 78,
+      "fn": 85,
+      "precision": 0.8296943231441049,
+      "recall": 0.8172043010752689,
+      "f1": 0.8234019501625135
+    },
+    "motorcycle": {
+      "tp": 119,
+      "fp": 74,
+      "fn": 83,
+      "precision": 0.616580310880829,
+      "recall": 0.5891089108910891,
+      "f1": 0.6025316455696202
+    },
+    "bus": {
+      "tp": 6,
+      "fp": 2,
+      "fn": 5,
+      "precision": 0.75,
+      "recall": 0.5454545454545454,
+      "f1": 0.631578947368421
+    },
+    "truck": {
+      "tp": 15,
+      "fp": 10,
+      "fn": 14,
+      "precision": 0.6,
+      "recall": 0.5172413793103449,
+      "f1": 0.5555555555555556
+    },
+    "micro": {
+      "tp": 520,
+      "fp": 164,
+      "fn": 187,
+      "precision": 0.7602339181286549,
+      "recall": 0.7355021216407355,
+      "f1": 0.7476635514018691
+    }
+  }
+}
