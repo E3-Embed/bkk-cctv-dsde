@@ -287,6 +287,8 @@ def test_real_camera_hour_grid():
     assert stats["observed"] == 10654
     assert stats["no_images"] == 472
     assert stats["all_flagged"] == 74
+    assert ch["n_needs_review"].between(0, ch["n_counted"]).all()
+    assert ch.loc[ch["n_counted"] == 0, "n_needs_review"].eq(0).all()
 
 
 # ------------------------------------------------------------------------------------------
@@ -357,13 +359,18 @@ def test_cv_hour_counts_refuses_corrupt_frames():
     assert row["n_corrupt_excluded"] == 1
     assert row["mean_n_vehicle"] == pytest.approx(6.0)          # (5 + 7) / 2
     assert row["mean_n_vehicle_all"] == pytest.approx(11.0)     # audit trail keeps the 21
-    assert row["n_needs_review"] == 2                            # flagged frames stay in the mean
+    assert row["n_needs_review"] == 1                            # only the valid flagged frame
     assert row["cv_ok"] is True or row["cv_ok"] == True
     # covariates describe only the frames that were averaged (the corrupt one is dropped)
     assert row["mean_cv_brightness_mean"] == pytest.approx(120.0)
     assert row["mean_cv_dark_ratio"] == pytest.approx(0.05)
     assert row["std_n_vehicle"] == pytest.approx(1.4142, abs=1e-3)   # spread of 5 and 7
     assert row["median_n_vehicle"] == pytest.approx(6.0)
+
+    # An hour containing only corrupt frames has no counted or reviewable measurements.
+    excluded = cv.hour_counts(frames[frames["is_corrupted"]]).iloc[0]
+    assert excluded["n_counted"] == excluded["n_needs_review"] == 0
+    assert excluded["n_corrupt_excluded"] == 1
 
 
 def test_cv_crosscheck_compares_with_the_published_file(tmp_path):

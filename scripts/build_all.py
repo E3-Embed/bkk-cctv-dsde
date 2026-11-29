@@ -1,17 +1,18 @@
 """รัน pipeline ทั้งหมดตามลำดับ ด้วยคำสั่งเดียว (one command, one order).
 
-    python scripts/build_all.py            # ทุกขั้น
+    python scripts/build_all.py            # use committed quality labels
     python scripts/build_all.py --no-figures
+    python scripts/build_all.py --rebuild-quality  # requires the local FiftyOne export
     make data                              # เทียบเท่า
 
 Steps, in the only order that is correct:
 
-1. ``build_quality.py``   FiftyOne export -> data/processed/image_quality.csv.gz (validated)
+1. ``build_quality.py``   regenerate frozen labels only with --rebuild-quality
 2. ``build_dataset.py``   quality file + external tables -> images / camera_hour / cameras
 3. ``plot_data_quality.py``  gold tables -> docs/figures/*.png (needs matplotlib)
 
-Every step validates before it writes, and the run stops at the first failure — a stale
-quality file or a broken join can never silently reach the parquet files.
+The table build validates the frozen labels against the source images before writing.
+The run stops at the first failure.
 """
 
 from __future__ import annotations
@@ -30,21 +31,26 @@ import build_quality            # noqa: E402
 import plot_data_quality        # noqa: E402
 
 STEPS = {
-    "quality": ("1/3 quality", build_quality.main),
-    "tables": ("2/3 gold tables", build_dataset.main),
-    "figures": ("3/3 figures", plot_data_quality.main),
+    "quality": ("quality", build_quality.main),
+    "tables": ("gold tables", build_dataset.main),
+    "figures": ("figures", plot_data_quality.main),
 }
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--no-figures", action="store_true", help="skip step 3 (needs matplotlib)")
+    p.add_argument("--no-figures", action="store_true", help="skip figures (needs matplotlib)")
+    p.add_argument("--rebuild-quality", action="store_true",
+                   help="regenerate frozen labels from the local FiftyOne export")
     args = p.parse_args(argv)
 
-    names = ["quality", "tables", "figures"] if not args.no_figures else ["quality", "tables"]
+    names = (["quality"] if args.rebuild_quality else []) + ["tables"]
+    if not args.no_figures:
+        names.append("figures")
     started = time.time()
-    for name in names:
+    for step, name in enumerate(names, 1):
         label, func = STEPS[name]
+        label = f"{step}/{len(names)} {label}"
         print(f"\n=== {label} " + "=" * (60 - len(label)))
         t0 = time.time()
         code = func([])
