@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from . import enums
 from .config import MIN_USABLE_IMAGES, OPERATING_HOURS
 
 STATUSES = ["ok", "all_flagged", "no_images"]
@@ -94,6 +95,16 @@ def camera_hour(images: pd.DataFrame, features: pd.DataFrame | None = None,
         ext = ext[ext["time"].dt.hour.isin(list(OPERATING_HOURS))]
         df = df.merge(ext, on=["camera_id", "time"], how="left", suffixes=("", "_ext"),
                       validate="one_to_one")
+        # same labels/types as images.parquet: a consumer must not have to learn two schemas
+        if "weather_code" in df.columns:
+            df["weather_label"] = df["weather_code"].map(enums.weather_label).astype("category")
+            df["weather_label_th"] = (df["weather_code"].map(enums.weather_label_th)
+                                      .astype("category"))
+        if "road_class" in df.columns:
+            df["road_class"] = enums.ordered_road_class(df["road_class"])
+        if "light_phase" in df.columns:
+            df["light_phase"] = pd.Categorical(df["light_phase"],
+                                               categories=enums.LIGHT_PHASES, ordered=True)
     return df
 
 

@@ -276,6 +276,10 @@ def test_real_camera_hour_grid():
     ch = pd.read_parquet(ROOT / "data/processed/camera_hour.parquet")
     assert len(ch) == 100 * 7 * 16                     # the operating grid, not 24 h
     assert set(ch["hour"]) == set(range(6, 22))
+    # the camera-hour table must speak the same language as the image table
+    assert {"weather_label", "weather_label_th"} <= set(ch.columns)
+    assert str(ch["road_class"].dtype) == "category" and ch["road_class"].cat.ordered
+    assert list(ch["light_phase"].cat.categories) == enums.LIGHT_PHASES
     stats = coverage.summarise(ch)
     assert stats["observed"] == 10654
     assert stats["no_images"] == 472
