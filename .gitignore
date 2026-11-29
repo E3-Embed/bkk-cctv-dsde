@@ -1,13 +1,35 @@
-# images and big files live in the shared Drive, never in git
+# ---------------------------------------------------------------------------------------
+# Images and big raw files live on the shared Drive, never in git
+# ---------------------------------------------------------------------------------------
 *.zip
 *.jpg
 *.jpeg
-*.png
-!docs/**/*.png
 data/images/
 data/interim/
-*.parquet
+# uncompressed duplicate of image_external.csv.gz (34 MB) — the .gz is the committed input
+data/external/image_external.csv
 
+# ---------------------------------------------------------------------------------------
+# Figures: only the report figures are committed (docs/figures/*.png)
+# ---------------------------------------------------------------------------------------
+*.png
+!docs/figures/*.png
+
+# ---------------------------------------------------------------------------------------
+# Build products: `make data` rebuilds these in ~30 s, offline, byte-identically
+#
+#   camera_hour.parquet  (290 KB)  committed — the analysis contract for DS and BI
+#   cameras.parquet      ( 16 KB)  committed — camera-level lookups
+#   images.parquet       (4.5 MB)  NOT committed — regenerated on demand
+#   image_quality.parquet          NOT committed — the .csv.gz above is the one we review
+# ---------------------------------------------------------------------------------------
+data/processed/*.parquet
+!data/processed/camera_hour.parquet
+!data/processed/cameras.parquet
+
+# ---------------------------------------------------------------------------------------
+# Python / editors
+# ---------------------------------------------------------------------------------------
 __pycache__/
 *.pyc
 .pytest_cache/

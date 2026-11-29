@@ -11,7 +11,7 @@
 |---|---|---|
 | Required: Web scraping (≥ 3 แหล่ง) | เสร็จ (5 แหล่ง) | [docs/external_data.md](docs/external_data.md) |
 | Computer Vision | มีผลรันพร้อมวิเคราะห์ | YOLO26s fine-tuned บนภาพต้นฉบับจาก 99 กล้อง |
-| 1. Data Engineering | อยู่ระหว่างดำเนินการ | มี image index, ตารางข้อมูลภายนอก และผล CV สำหรับเชื่อมเข้าด้วยกัน |
+| 1. Data Engineering | เสร็จ | [docs/data_engineering.md](docs/data_engineering.md) — ทำความสะอาด ตรวจคุณภาพภาพ ตาราง gold (images / camera_hour / cameras) นโยบายความครบของข้อมูล และ workflow คำสั่งเดียว (`make data`) |
 | 2. Data Science | ยังไม่เสร็จ | วิเคราะห์ pattern และความสัมพันธ์กับข้อมูลภายนอก |
 | 3. BI Dashboard | ยังไม่เสร็จ | แสดงผลตามกล้อง พื้นที่ และเวลา |
 | 4. Insights | ยังไม่เสร็จ | สรุปข้อค้นพบและข้อจำกัด |
@@ -21,6 +21,8 @@
 - ภาพ: `cctv_images.zip` จาก Drive ของวิชา (61,319 ภาพ, 25–31 ส.ค. 2026 เวลา 06:00–21:00) — ไม่เก็บใน git
 - ข้อมูลกล้อง: `data/raw/cctv_info.csv`
 - ข้อมูลภายนอกที่รวมแล้ว: `data/external/image_external.csv.gz` (1 แถวต่อ 1 ภาพ) — ดู [docs/external_data.md](docs/external_data.md)
+- ตารางพร้อมวิเคราะห์ (gold): `data/processed/{images,camera_hour,cameras}.parquet` — สร้างด้วย `make data` จากข้อมูลใน repo
+  หรือดาวน์โหลดชุดที่ build ไว้แล้วได้ที่ [release `data-v1`](../../releases/tag/data-v1) ดู [docs/data_engineering.md](docs/data_engineering.md)
 - พื้นที่นับรถ: `data/annotations/camera_rois.json` — polygon ROI ครบ 100 กล้อง
 - Ground truth: `data/annotations/eval_yolo_motorcycle015.json` — annotate แล้ว 100 ภาพจาก 100 กล้อง
 - ผล baseline ถาวร: [data/evaluation/pipeline_v1_2026-11-25](data/evaluation/pipeline_v1_2026-11-25/README.md)
@@ -165,7 +167,7 @@ config, metrics, ผลรายภาพ และ checksums สำหรับ
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-ตรวจล่าสุดผ่าน **31 tests** ครอบคลุม external data, ROI editor, pipeline, annotation และ evaluation
+ตรวจล่าสุดผ่าน **63 tests** ครอบคลุม external data, ETL, quality freeze, coverage policy, ROI editor, pipeline, annotation และ evaluation
 GUI tests จะเปิดหน้าต่างชั่วครู่เพื่อทดสอบการวาดและแก้ไข
 
 ```text
