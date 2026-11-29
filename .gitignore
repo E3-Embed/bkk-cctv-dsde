@@ -17,3 +17,6 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 .imglist.tsv
+
+# uncompressed copy of image_external.csv.gz (34 MB) — the .gz is the committed input
+data/external/image_external.csv

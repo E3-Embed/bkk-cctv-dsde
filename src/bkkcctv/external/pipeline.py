@@ -102,7 +102,7 @@ def build_camera_hour(cams, weather, air, sun_daily, feats) -> pd.DataFrame:
     df = df.merge(feats, on="camera_id", how="left", validate="many_to_one")
     df["date"] = df["time"].dt.normalize()
     df["hour"] = df["time"].dt.hour
-    df["dow"] = df["time"].dt.dayofweek          # 0 = Monday
+    df["dow"] = df["time"].dt.day_of_week          # 0 = Monday
     df["is_weekend"] = df["dow"] >= 5
     df["light_phase"] = sun.light_phase(df["time"], sun_daily)
     # rain in the previous 3 h (wet road / leftover congestion after rain)
