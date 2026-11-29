@@ -21,7 +21,8 @@
 - ภาพ: `cctv_images.zip` จาก Drive ของวิชา (61,319 ภาพ, 25–31 ส.ค. 2026 เวลา 06:00–21:00) — ไม่เก็บใน git
 - ข้อมูลกล้อง: `data/raw/cctv_info.csv`
 - ข้อมูลภายนอกที่รวมแล้ว: `data/external/image_external.csv.gz` (1 แถวต่อ 1 ภาพ) — ดู [docs/external_data.md](docs/external_data.md)
-- ตารางพร้อมวิเคราะห์ (gold): `data/processed/{images,camera_hour,cameras}.parquet` — สร้างด้วย `make data` จากข้อมูลใน repo (ไม่เก็บใน git) ดู [docs/data_engineering.md](docs/data_engineering.md)
+- ตารางพร้อมวิเคราะห์ (gold): `data/processed/{images,camera_hour,cameras}.parquet` — สร้างด้วย `make data` จากข้อมูลใน repo
+  หรือดาวน์โหลดชุดที่ build ไว้แล้วได้ที่ [release `data-v1`](../../releases/tag/data-v1) ดู [docs/data_engineering.md](docs/data_engineering.md)
 - พื้นที่นับรถ: `data/annotations/camera_rois.json` — polygon ROI ครบ 100 กล้อง
 - Ground truth: `data/annotations/eval_yolo_motorcycle015.json` — annotate แล้ว 100 ภาพจาก 100 กล้อง
 - ผล baseline ถาวร: [data/evaluation/pipeline_v1_2026-11-25](data/evaluation/pipeline_v1_2026-11-25/README.md)
