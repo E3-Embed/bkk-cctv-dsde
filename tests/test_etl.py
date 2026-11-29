@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from bkkcctv.etl import clean, coverage, enums, quality  # noqa: E402
+from bkkcctv.etl import clean, coverage, cv, enums, quality  # noqa: E402
 
 FLAG_SOURCES = list(quality.FLAG_COLUMNS)
 SCORE_SOURCES = list(quality.SCORE_COLUMNS)
@@ -280,3 +280,84 @@ def test_real_camera_hour_grid():
     assert stats["observed"] == 10654
     assert stats["no_images"] == 472
     assert stats["all_flagged"] == 74
+
+
+# ------------------------------------------------------------------------------------------
+# cv: join the YOLO counts and refuse to average corrupt frames
+# ------------------------------------------------------------------------------------------
+def _cv_rows(paths: list[str], statuses: list[str], counts: list[int]) -> pd.DataFrame:
+    rows = []
+    for path, status, n in zip(paths, statuses, counts):
+        rows.append({
+            "image_path": path, "camera_id": 11, "processing_status": status,
+            "quality_status": "valid", "quality_flags": None, "review_status": "not_reviewed",
+            "blur_score": 100.0, "brightness_mean": 120.0, "contrast_std": 20.0,
+            "dark_ratio": 0.0, "bright_ratio": 0.0, "width": 352, "height": 288,
+            "final_n_car": n, "final_n_motorcycle": 0, "final_n_bus": 0,
+            "final_n_truck": 0, "final_n_vehicle": n,
+        })
+    return pd.DataFrame(rows)
+
+
+def test_cv_attach_classifies_every_frame(gold_images):
+    paths = list(gold_images["image_path"])
+    cvtab = _cv_rows([paths[0], paths[1]], ["done", "roi_mismatch"], [0, 4])
+    joined = cv.attach(gold_images, cvtab)
+
+    assert len(joined) == len(gold_images)                       # never loses a row
+    scope = joined.set_index("image_path")["cv_scope"].astype(str).to_dict()
+    assert scope[paths[0]] == "in_scope"
+    assert scope[paths[1]] == "rejected_roi_mismatch"
+    assert scope[paths[2]] == "not_in_cv_scope"                  # camera 1815 case
+
+    # 0 is a real measurement, missing stays missing
+    assert joined.set_index("image_path").loc[paths[0], "cv_n_vehicle"] == 0
+    assert pd.isna(joined.set_index("image_path").loc[paths[1], "cv_n_vehicle"])
+    assert pd.isna(joined.set_index("image_path").loc[paths[2], "cv_n_vehicle"])
+
+
+def test_cv_validate_rejects_a_count_outside_scope(gold_images):
+    paths = list(gold_images["image_path"])
+    joined = cv.attach(gold_images, _cv_rows([paths[0]], ["done"], [3]))
+    broken = joined.copy()
+    broken.loc[broken["image_path"] == paths[1], "cv_n_vehicle"] = 5.0
+    with pytest.raises(ValueError, match="outside CV scope"):
+        cv.validate(broken, gold_images)
+
+
+def test_cv_hour_counts_refuses_corrupt_frames():
+    t = pd.Timestamp("2026-08-25 09:00")
+    frames = pd.DataFrame({
+        "camera_id": 11,
+        "image_path": ["a", "b", "c"],
+        "captured_at": [t, t + pd.Timedelta(minutes=10), t + pd.Timedelta(minutes=20)],
+        "is_corrupted": [False, False, True],
+        "cv_scope": pd.Categorical(["in_scope"] * 3, categories=cv.SCOPES),
+        "cv_n_vehicle": [5.0, 7.0, 21.0],
+        "cv_n_car": [5.0, 7.0, 21.0],
+        "cv_n_motorcycle": [0.0, 0.0, 0.0],
+        "cv_n_bus": [0.0, 0.0, 0.0],
+        "cv_n_truck": [0.0, 0.0, 0.0],
+    })
+    row = cv.hour_counts(frames).iloc[0]
+    assert row["n_counted"] == 2
+    assert row["n_corrupt_excluded"] == 1
+    assert row["mean_n_vehicle"] == pytest.approx(6.0)          # (5 + 7) / 2
+    assert row["mean_n_vehicle_all"] == pytest.approx(11.0)     # audit trail keeps the 21
+
+
+def test_cv_crosscheck_compares_with_the_published_file(tmp_path):
+    t = pd.Timestamp("2026-08-25 09:00")
+    mine = pd.DataFrame({"camera_id": [11], "time": [t], "n_counted": [2],
+                         "mean_n_vehicle": [6.0], "mean_n_vehicle_all": [6.0]})
+    his = tmp_path / "camera_hour_cv.csv"
+    header = ",".join(["camera_id", "time", "n_images", "n_counted", "mean_n_car",
+                       "mean_n_motorcycle", "mean_n_bus", "mean_n_truck",
+                       "mean_n_vehicle"])
+    nl = chr(10)
+    his.write_text(header + nl + "11,2026-08-25 09:00:00,3,2,0,0,0,0,6.0" + nl,
+                   encoding="utf-8")
+    check = cv.crosscheck(mine, his)
+    assert check["available"] is True
+    assert check["comparable_hours"] == 1 and check["identical_unfiltered"] == 1
+    assert check["hours_changed_by_exclusion"] == 0

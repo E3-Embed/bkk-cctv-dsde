@@ -31,7 +31,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from bkkcctv.etl import clean, coverage, quality            # noqa: E402
+from bkkcctv.etl import clean, coverage, cv, quality        # noqa: E402
 from bkkcctv.etl.config import (CAMERAS_CSV, CAMERAS_PARQUET, CAMERA_HOUR_EXTERNAL,  # noqa: E402
                                CAMERA_HOUR_PARQUET, COVERAGE_CSV, IMAGES_PARQUET,
                                PROCESSED_DIR, QUALITY_CSV)
@@ -58,10 +58,20 @@ def main(argv: list[str] | None = None) -> int:
     flags = quality.load(args.quality)
     images = clean.build_images(external, flags)
     stats = clean.validate(images)
+
+    # 1b. CV counts (YOLO): attached read-only; the CV output stays the upstream truth ----------
+    has_cv = cv.CV_IMAGE.exists()
+    if has_cv:
+        images = cv.attach(images, cv.load_images())
     print(f"images: {stats['rows']:,} rows x {images.shape[1]} cols, "
           f"{stats['cameras']} cameras, {stats['unusable']:,} unusable "
           f"({stats['first_captured_at']:%Y-%m-%d %H:%M} .. {stats['last_captured_at']:%Y-%m-%d %H:%M})")
     print(f"  {stats['labels']}")
+    if has_cv:
+        scope = images["cv_scope"].value_counts().to_dict()
+        print(f"  cv_scope: {scope}")
+    else:
+        print("  cv_scope: no CV results found (skipped)")
     _write(images, out_dir / IMAGES_PARQUET.name, "images")
 
     # 2. camera-hour ------------------------------------------------------------------------
@@ -72,6 +82,24 @@ def main(argv: list[str] | None = None) -> int:
           f"({cov['observed']:,} observed = {cov['observed_pct']}%, "
           f"{cov['no_images']:,} no_images, {cov['all_flagged']:,} all_flagged)")
     print(f"  images {cov['images']:,} of which {cov['usable_images']:,} usable")
+
+    if has_cv:
+        ch = ch.merge(cv.hour_counts(images), on=["camera_id", "time"], how="left",
+                      validate="one_to_one")
+        for col in ("n_counted", "n_corrupt_excluded", "n_cv_missing"):
+            ch[col] = ch[col].fillna(0).astype("int32")
+        excluded = int(images.loc[images["is_corrupted"], "cv_scope"].eq("in_scope").sum())
+        print(f"  cv: {int(ch['n_counted'].sum()):,} counted frames, "
+              f"{excluded:,} corrupt frames refused (of "
+              f"{int(ch['n_corrupt_excluded'].sum()):,} that CV had counted), "
+              f"{int(ch['n_cv_missing'].sum()):,} frames without a measurement")
+        check = cv.crosscheck(ch)
+        if check.get("available"):
+            print(f"  crosscheck vs camera_hour_cv.csv: {check['comparable_hours']:,} comparable "
+                  f"hours, {check['identical_unfiltered']:,} identical to the published file")
+            print(f"  exclusion: {check['hours_only_corrupt']:,} hours had only corrupt frames "
+                  f"counted (no mean published), {check['hours_changed_by_exclusion']:,} hours "
+                  f"change value (max {check['worst_clean_diff']:.2f} vehicles/hour)")
     _write(ch, out_dir / CAMERA_HOUR_PARQUET.name, "camera_hour")
     ch[COVERAGE_COLUMNS].to_csv(out_dir / COVERAGE_CSV.name, index=False, encoding="utf-8")
 
