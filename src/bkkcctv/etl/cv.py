@@ -109,10 +109,14 @@ def hour_counts(with_cv: pd.DataFrame) -> pd.DataFrame:
     """จำนวนรถรายกล้องรายชั่วโมง — ค่าเฉลี่ยใช้เฉพาะภาพที่วัดได้และไม่เสีย."""
     d = with_cv.assign(time=pd.to_datetime(with_cv["captured_at"]).dt.floor("h"))
     d["_valid"] = (d["cv_scope"] == "in_scope") & ~d["is_corrupted"].astype(bool)
+    # flagged for review (blur / dark / glare / low contrast) but still a real measurement:
+    # kept in the mean, surfaced so an analyst can weight or stratify by it
+    d["_suspect"] = d["cv_scope"].eq("in_scope") & d["cv_quality_status"].eq("needs_review")
     d["_corrupt_counted"] = (d["cv_scope"] == "in_scope") & d["is_corrupted"].astype(bool)
 
     g = d.groupby(["camera_id", "time"], observed=True)
     out = g.agg(n_counted=("_valid", "sum"),
+                n_needs_review=("_suspect", "sum"),
                 n_corrupt_excluded=("_corrupt_counted", "sum"),
                 n_cv_missing=("cv_scope", lambda s: int((s != "in_scope").sum())))
     for kind in COUNT_KINDS:
@@ -125,7 +129,7 @@ def hour_counts(with_cv: pd.DataFrame) -> pd.DataFrame:
         include_groups=False)
 
     out = out.reset_index()
-    for col in ("n_counted", "n_corrupt_excluded", "n_cv_missing"):
+    for col in ("n_counted", "n_needs_review", "n_corrupt_excluded", "n_cv_missing"):
         out[col] = out[col].astype("int32")
     return out
 

@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     if has_cv:
         ch = ch.merge(cv.hour_counts(images), on=["camera_id", "time"], how="left",
                       validate="one_to_one")
-        for col in ("n_counted", "n_corrupt_excluded", "n_cv_missing"):
+        for col in ("n_counted", "n_needs_review", "n_corrupt_excluded", "n_cv_missing"):
             ch[col] = ch[col].fillna(0).astype("int32")
         excluded = int(images.loc[images["is_corrupted"], "cv_scope"].eq("in_scope").sum())
         print(f"  cv: {int(ch['n_counted'].sum()):,} counted frames, "

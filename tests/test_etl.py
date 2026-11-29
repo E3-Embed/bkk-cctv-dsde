@@ -339,6 +339,7 @@ def test_cv_hour_counts_refuses_corrupt_frames():
         "image_path": ["a", "b", "c"],
         "captured_at": [t, t + pd.Timedelta(minutes=10), t + pd.Timedelta(minutes=20)],
         "is_corrupted": [False, False, True],
+        "cv_quality_status": ["valid", "needs_review", "needs_review"],
         "cv_scope": pd.Categorical(["in_scope"] * 3, categories=cv.SCOPES),
         "cv_n_vehicle": [5.0, 7.0, 21.0],
         "cv_n_car": [5.0, 7.0, 21.0],
@@ -351,6 +352,7 @@ def test_cv_hour_counts_refuses_corrupt_frames():
     assert row["n_corrupt_excluded"] == 1
     assert row["mean_n_vehicle"] == pytest.approx(6.0)          # (5 + 7) / 2
     assert row["mean_n_vehicle_all"] == pytest.approx(11.0)     # audit trail keeps the 21
+    assert row["n_needs_review"] == 2                            # flagged frames stay in the mean
 
 
 def test_cv_crosscheck_compares_with_the_published_file(tmp_path):
