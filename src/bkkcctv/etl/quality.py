@@ -131,9 +131,15 @@ def summarise(quality: pd.DataFrame) -> dict[str, int]:
 
 
 def save(quality: pd.DataFrame, path: Path | str = QUALITY_CSV) -> Path:
+    """Write the file deterministically: same input -> same bytes.
+
+    gzip embeds a timestamp by default, which would make the committed file show up as
+    modified after every rebuild even when nothing changed.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    quality.to_csv(path, index=False, compression="gzip", encoding="utf-8")
+    quality.to_csv(path, index=False, encoding="utf-8",
+                   compression={"method": "gzip", "compresslevel": 9, "mtime": 0})
     return path
 
 
