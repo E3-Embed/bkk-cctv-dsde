@@ -62,7 +62,17 @@ def hour_stats(images: pd.DataFrame) -> pd.DataFrame:
     for col in ("n_images", "n_usable", "n_blank", "n_blurry"):
         stats[col] = stats[col].astype("int32")
     stats["n_flagged"] = stats["n_images"] - stats["n_usable"]
-    return stats
+
+    # one representative frame per camera-hour: usable if possible, closest to the hour's
+    # midpoint. Gives a BI drill-down a thumbnail without loading the 61k-row image table.
+    mid = pd.to_datetime(g["time"]) + pd.Timedelta(minutes=30)
+    sample = (g.assign(_dist=(g["captured_at"] - mid).abs(), _bad=~g["is_usable"])
+               .sort_values(["camera_id", "time", "_bad", "_dist"])
+               .drop_duplicates(["camera_id", "time"])
+               [["camera_id", "time", "image_path", "captured_at"]]
+               .rename(columns={"image_path": "sample_image_path",
+                                "captured_at": "sample_captured_at"}))
+    return stats.merge(sample, on=["camera_id", "time"], how="left", validate="one_to_one")
 
 
 def camera_hour(images: pd.DataFrame, features: pd.DataFrame | None = None,

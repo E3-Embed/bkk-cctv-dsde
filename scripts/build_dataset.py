@@ -37,7 +37,8 @@ from bkkcctv.etl.config import (CAMERAS_CSV, CAMERAS_PARQUET, CAMERA_HOUR_EXTERN
                                PROCESSED_DIR, QUALITY_CSV)
 
 COVERAGE_COLUMNS = ["camera_id", "time", "date", "hour", "dow", "is_weekend",
-                    "n_images", "n_usable", "n_flagged", "n_blank", "status", "coverage_ok"]
+                    "n_images", "n_usable", "n_flagged", "n_blank", "status", "coverage_ok",
+                    "sample_image_path", "sample_captured_at"]
 
 
 def main(argv: list[str] | None = None) -> int:

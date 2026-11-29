@@ -235,6 +235,9 @@ def test_camera_hour_marks_empty_and_flagged_hours():
     assert by_hour.loc[8, "status"] == "no_images"
     assert by_hour.loc[8, "coverage_ok"] == False
     assert int(ch["coverage_ok"].sum()) == 1
+    # every non-empty hour carries one real frame for drill-down
+    assert by_hour.loc[by_hour["n_images"] > 0, "sample_image_path"].notna().all()
+    assert by_hour.loc[by_hour["n_images"] == 0, "sample_image_path"].isna().all()
     stats = coverage.summarise(ch)
     assert stats["grid_rows"] == 16 and stats["no_images"] == 14
     assert stats["all_flagged"] == 1
