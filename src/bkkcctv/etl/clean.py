@@ -85,9 +85,9 @@ def build_images(image_external: pd.DataFrame, quality: pd.DataFrame) -> pd.Data
         raise ValueError(f"{missing} images have no quality flag — the join is not lossless")
 
     df = df.drop(columns=[c for c in DROPPED if c in df.columns])
-    df = _strip_text(df)
+    df = strip_text(df)
     df = _add_labels(df)
-    df = _cast(df)
+    df = cast_frames(df)
 
     # one definition for the whole project: a frame is usable unless it is visually unusable
     df["is_usable"] = ~df["is_corrupted"].astype(bool)
@@ -97,7 +97,8 @@ def build_images(image_external: pd.DataFrame, quality: pd.DataFrame) -> pd.Data
     return df[order].sort_values([IMAGE_KEY]).reset_index(drop=True)
 
 
-def _strip_text(df: pd.DataFrame) -> pd.DataFrame:
+def strip_text(df: pd.DataFrame) -> pd.DataFrame:
+    """Trim whitespace and turn empty strings into NA (reused by every gold table)."""
     for col in STRING_COLUMNS:
         if col in df.columns:
             s = df[col].astype("string").str.strip()
@@ -115,7 +116,8 @@ def _add_labels(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _cast(df: pd.DataFrame) -> pd.DataFrame:
+def cast_frames(df: pd.DataFrame) -> pd.DataFrame:
+    """Narrow dtypes to what the column means. Tolerates a subset of columns."""
     for col in ("captured_at", "time", "date"):
         if col in df.columns:
             df[col] = pd.to_datetime(df[col])
@@ -173,3 +175,8 @@ def load(quality_path: Path | str | None = None, external_path: Path | str | Non
     df = build_images(read_external(external_path), quality)
     validate(df)
     return df
+
+
+# backwards-compatible aliases (older call sites used the private names)
+_strip_text = strip_text
+_cast = cast_frames

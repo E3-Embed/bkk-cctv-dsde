@@ -120,7 +120,26 @@ data/external/*.csv ────────────────────
 | 70 | `light_phase_override_eyeballed` | bool | 0% | ค่าที่ตรวจด้วยตาแก้ไว้ 155 แถว — **เก็บไว้อ้างอิง ไม่ได้ใช้** |
 | 71–79 | `*_score` | float64 | 0% | คะแนน 0–1 จาก FiftyOne plugin (คู่กับ flag ด้านบน) |
 
-### `camera_hour.parquet` (63 คอลัมน์ = 15 คอลัมน์ความครบ + ชุดเดียวกับ `images`)
+### `cameras.parquet` (16 คอลัมน์ — metadata + เรขาคณิตของ ROI)
+
+| column | ความหมาย |
+|---|---|
+| `camera_id`, `name_th`, `direction_th`, `name_en`, `direction_en`, `lat`, `lon`, `image_count` | จาก `cameras.csv` (ค่า `0` / `""` ที่เป็นตัวแทน "ไม่มีข้อมูล" ถูกเปลี่ยนเป็น NULL) |
+| `roi_id`, `roi_n_vertices` | รหัส ROI และจำนวนจุดยอดของ polygon |
+| **`roi_area_frac`** | พื้นที่ ROI คิดเป็นสัดส่วนของภาพ (0–1) — **ตัวที่ใช้ทำให้ค่านับเทียบข้ามกล้องได้** |
+| `roi_pixel_area` | พื้นที่เดียวกันในหน่วยพิกเซลของภาพอ้างอิง |
+| `ref_width`, `ref_height`, `roi_aspect_ratio` | ขนาดภาพที่วาด polygon ไว้ — ถ้าอัตราส่วนไม่ตรงกับภาพจริง ภาพทั้งกล้องจะถูกตัดสินเป็น `roi_mismatch` (นี่คือสาเหตุที่กล้อง `1815` ใช้ไม่ได้: อ้างอิง 348×261 ขณะที่กล้องอื่นใช้ 352×288) |
+| `has_cv` | กล้องนี้มีผล CV หรือไม่ (99 จาก 100 กล้อง) |
+
+**วิธีใช้ตัวปรับเทียบ**: `roi_area_frac` อยู่ระหว่าง **7.2%–87.5%** ของภาพ (มัธยฐาน 40.9%) — ต่างกัน
+12 เท่า การเทียบค่าเฉลี่ยจำนวนรถดิบข้ามกล้องจึงผิดทันที ต้องหารด้วยพื้นที่ก่อน:
+
+```python
+ch.merge(cams[["camera_id", "roi_area_frac"]], on="camera_id").assign(
+    veh_per_roi_area=lambda d: d.mean_n_vehicle / d.roi_area_frac)
+```
+
+### `camera_hour.parquet` (ชุดเดียวกับ `images` + คอลัมน์ความครบ + คอลัมน์ CV)
 
 | column | ความหมาย |
 |---|---|
@@ -212,6 +231,9 @@ data/external/*.csv ────────────────────
 | `n_corrupt_excluded` | จำนวนภาพที่ CV นับไว้แต่ถูกกันออกเพราะเสีย |
 | `n_cv_missing` | จำนวนภาพในชั่วโมงนั้นที่วัดไม่ได้ (roi_mismatch หรือไม่มีผล CV) |
 | `n_needs_review` | จำนวนภาพที่ CV ติดธง `needs_review` (เบลอ/มืด/จ้า/คอนทราสต์ต่ำ) — **ยังอยู่ในค่าเฉลี่ย** |
+| `cv_ok` | `n_counted > 0` — False เมื่อไม่มีภาพให้นับ (ต่างจาก `coverage_ok` ที่เป็น True ได้ทั้งที่ไม่มีค่านับ เช่นกล้อง 1815) |
+| `std_n_vehicle`, `median_n_vehicle` | การกระจายของค่านับในชั่วโมงนั้น (6 ภาพ = 12,12,12,12,12,12 ต่างจาก 1,3,18,4,2,12 มาก) |
+| `mean_cv_brightness_mean`, `mean_cv_dark_ratio`, `mean_cv_bright_ratio`, `mean_cv_blur_score`, `mean_cv_contrast_std` | คุณภาพภาพเฉลี่ยของเฟรมที่ถูกนำมาเฉลี่ย — ใช้เป็นตัวแปรควบคุมได้โดยไม่ต้องโหลด `images.parquet` |
 
 ชั่วโมงที่ไม่มีภาพให้นับเลย (`n_counted == 0`) มี **653 ชั่วโมง** และ `mean_n_*` เป็น `NaN` — ถูกต้องแล้ว
 อย่าเติม 0

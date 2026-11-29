@@ -25,6 +25,8 @@ CAMERAS_CSV = EXTERNAL_DIR / "cameras.csv"
 # --- manual / tool annotations (see docs/data_engineering.md) -----------------------------
 # FiftyOne export of the image-quality review. Large, never committed: data/interim/ is ignored.
 QUALITY_SOURCE = INTERIM_DIR / "clean_metadata.csv"
+# hand-drawn road polygon per camera (normalized_xy) — owned by the CV part, read-only here
+ROIS_JSON = DATA / "annotations" / "camera_rois.json"
 
 # --- outputs ------------------------------------------------------------------------------
 QUALITY_CSV = PROCESSED_DIR / "image_quality.csv.gz"

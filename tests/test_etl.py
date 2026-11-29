@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from bkkcctv.etl import clean, coverage, cv, enums, quality  # noqa: E402
+from bkkcctv.etl import cameras, clean, coverage, cv, enums, quality  # noqa: E402
 
 FLAG_SOURCES = list(quality.FLAG_COLUMNS)
 SCORE_SOURCES = list(quality.SCORE_COLUMNS)
@@ -346,6 +346,11 @@ def test_cv_hour_counts_refuses_corrupt_frames():
         "cv_n_motorcycle": [0.0, 0.0, 0.0],
         "cv_n_bus": [0.0, 0.0, 0.0],
         "cv_n_truck": [0.0, 0.0, 0.0],
+        "cv_brightness_mean": [100.0, 140.0, 60.0],
+        "cv_dark_ratio": [0.0, 0.1, 0.5],
+        "cv_bright_ratio": [0.0, 0.0, 0.0],
+        "cv_blur_score": [800.0, 1200.0, 100.0],
+        "cv_contrast_std": [20.0, 30.0, 10.0],
     })
     row = cv.hour_counts(frames).iloc[0]
     assert row["n_counted"] == 2
@@ -353,6 +358,12 @@ def test_cv_hour_counts_refuses_corrupt_frames():
     assert row["mean_n_vehicle"] == pytest.approx(6.0)          # (5 + 7) / 2
     assert row["mean_n_vehicle_all"] == pytest.approx(11.0)     # audit trail keeps the 21
     assert row["n_needs_review"] == 2                            # flagged frames stay in the mean
+    assert row["cv_ok"] is True or row["cv_ok"] == True
+    # covariates describe only the frames that were averaged (the corrupt one is dropped)
+    assert row["mean_cv_brightness_mean"] == pytest.approx(120.0)
+    assert row["mean_cv_dark_ratio"] == pytest.approx(0.05)
+    assert row["std_n_vehicle"] == pytest.approx(1.4142, abs=1e-3)   # spread of 5 and 7
+    assert row["median_n_vehicle"] == pytest.approx(6.0)
 
 
 def test_cv_crosscheck_compares_with_the_published_file(tmp_path):
@@ -370,3 +381,67 @@ def test_cv_crosscheck_compares_with_the_published_file(tmp_path):
     assert check["available"] is True
     assert check["comparable_hours"] == 1 and check["identical_unfiltered"] == 1
     assert check["hours_changed_by_exclusion"] == 0
+
+
+# ------------------------------------------------------------------------------------------
+# cameras: metadata + ROI geometry (the normaliser for cross-camera comparison)
+# ------------------------------------------------------------------------------------------
+NL = chr(10)
+CSV_HEADER = ",".join(["camera_id", "name_th", "direction_th", "name_en", "direction_en",
+                       "lat", "lon", "image_count"])
+
+
+def test_cameras_build_adds_roi_area_and_flags(tmp_path):
+    import json
+    csv = tmp_path / "cameras.csv"
+    csv.write_text(NL.join([CSV_HEADER,
+                            "11,แยกเอ,ทิศเหนือ,Alpha,0,13.7,100.5,613",
+                            '12,แยกบี,ทิศใต้,,"",13.8,100.6,604']) + NL, encoding="utf-8")
+    rois = tmp_path / "camera_rois.json"
+    rois.write_text(json.dumps({"version": 1, "coordinate_system": "normalized_xy", "cameras": {
+        "11": {"roi_id": "road_roi", "image_width": 352, "image_height": 288,
+               "polygon": [[0, 0], [1, 0], [1, 1], [0, 1]]},          # whole frame -> area 1.0
+        "12": {"roi_id": "road_roi", "image_width": 352, "image_height": 288,
+               "polygon": [[0, 0], [1, 0], [1, 0.5], [0, 0.5]]},       # half the frame -> 0.5
+    }}), encoding="utf-8")
+
+    out = cameras.build(csv, rois, cv_camera_ids={11})
+    assert len(out) == 2
+    idx = out.set_index("camera_id")
+    row11, row12 = idx.loc[11], idx.loc[12]
+
+    assert row11["roi_area_frac"] == pytest.approx(1.0)
+    assert row12["roi_area_frac"] == pytest.approx(0.5)
+    assert row11["roi_pixel_area"] == pytest.approx(352 * 288)
+    assert row12["roi_pixel_area"] == pytest.approx(0.5 * 352 * 288)
+    assert (row11["ref_width"], row11["ref_height"]) == (352, 288)
+    # placeholder strings become NULL, real names survive
+    assert pd.isna(row11["direction_en"])
+    assert pd.isna(row12["direction_en"]) and pd.isna(row12["name_en"])
+    assert row11["name_en"] == "Alpha"
+    # has_cv comes from the published run, not from a hard-coded id
+    assert bool(row11["has_cv"]) is True and bool(row12["has_cv"]) is False
+
+
+def test_cameras_build_rejects_a_camera_without_roi(tmp_path):
+    import json
+    csv = tmp_path / "cameras.csv"
+    csv.write_text(NL.join([CSV_HEADER, "11,a,b,Alpha,Beta,13.7,100.5,613"]) + NL,
+                   encoding="utf-8")
+    rois = tmp_path / "r.json"
+    rois.write_text(json.dumps({"version": 1, "coordinate_system": "normalized_xy",
+                                "cameras": {}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="contains no cameras"):
+        cameras.build(csv, rois)
+
+
+def test_real_cameras_table():
+    from bkkcctv.etl.config import CAMERAS_CSV, ROIS_JSON
+    if not ROIS_JSON.exists() or not cv.CV_IMAGE.exists():
+        pytest.skip("ROI file or CV output not present")
+    published = set(cv.load_images()["camera_id"].astype(int))
+    out = cameras.build(CAMERAS_CSV, ROIS_JSON, cv_camera_ids=published)
+    assert len(out) == 100
+    assert out["roi_area_frac"].between(0, 1).all()
+    assert out.loc[out["camera_id"] == 1815, "has_cv"].eq(False).all()
+    assert int(out["has_cv"].sum()) == 99

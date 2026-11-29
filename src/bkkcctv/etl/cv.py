@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .config import PROCESSED_DIR
@@ -52,6 +53,16 @@ for _kind in COUNT_KINDS:
     PASSTHROUGH[f"final_n_{_kind}"] = f"cv_n_{_kind}"
 
 MEAN_COLUMNS = [f"mean_n_{k}" for k in COUNT_KINDS]
+
+# per-frame CV quality metrics -> hourly covariates. Lets a model control for "this hour was
+# dark/blurry" without loading the 61k-row image table.
+COVARIATES = {
+    "cv_brightness_mean": "mean_cv_brightness_mean",
+    "cv_dark_ratio": "mean_cv_dark_ratio",
+    "cv_bright_ratio": "mean_cv_bright_ratio",
+    "cv_blur_score": "mean_cv_blur_score",
+    "cv_contrast_std": "mean_cv_contrast_std",
+}
 
 
 def load_images(path: Path | str = CV_IMAGE) -> pd.DataFrame:
@@ -106,32 +117,45 @@ def validate(with_cv: pd.DataFrame, images: pd.DataFrame) -> None:
 
 
 def hour_counts(with_cv: pd.DataFrame) -> pd.DataFrame:
-    """จำนวนรถรายกล้องรายชั่วโมง — ค่าเฉลี่ยใช้เฉพาะภาพที่วัดได้และไม่เสีย."""
+    """จำนวนรถรายกล้องรายชั่วโมง — ค่าเฉลี่ยใช้เฉพาะภาพที่วัดได้และไม่เสีย.
+
+    Besides the counts this returns the things a model needs to trust them: the quality
+    covariates of the frames that were averaged, the within-hour spread, and ``cv_ok``.
+    """
     d = with_cv.assign(time=pd.to_datetime(with_cv["captured_at"]).dt.floor("h"))
     d["_valid"] = (d["cv_scope"] == "in_scope") & ~d["is_corrupted"].astype(bool)
-    # flagged for review (blur / dark / glare / low contrast) but still a real measurement:
-    # kept in the mean, surfaced so an analyst can weight or stratify by it
-    d["_suspect"] = d["cv_scope"].eq("in_scope") & d["cv_quality_status"].eq("needs_review")
     d["_corrupt_counted"] = (d["cv_scope"] == "in_scope") & d["is_corrupted"].astype(bool)
+    # flagged for review (blur / dark / glare / low contrast) but still a real measurement
+    d["_suspect"] = d["cv_scope"].eq("in_scope") & d["cv_quality_status"].eq("needs_review")
 
-    g = d.groupby(["camera_id", "time"], observed=True)
-    out = g.agg(n_counted=("_valid", "sum"),
-                n_needs_review=("_suspect", "sum"),
-                n_corrupt_excluded=("_corrupt_counted", "sum"),
-                n_cv_missing=("cv_scope", lambda s: int((s != "in_scope").sum())))
-    for kind in COUNT_KINDS:
-        col = f"cv_n_{kind}"
-        out[f"mean_n_{kind}"] = g.apply(
-            lambda sub, c=col: sub.loc[sub["_valid"], c].mean(), include_groups=False)
-    # the unfiltered mean, kept so the exclusion above is auditable rather than invisible
-    out["mean_n_vehicle_all"] = g.apply(
-        lambda sub: sub.loc[sub["cv_scope"] == "in_scope", "cv_n_vehicle"].mean(),
-        include_groups=False)
-
-    out = out.reset_index()
+    out = (d.groupby(["camera_id", "time"], observed=True)
+            .apply(_summarise_hour, include_groups=False)
+            .reset_index())
+    out["cv_ok"] = out["n_counted"] > 0
     for col in ("n_counted", "n_needs_review", "n_corrupt_excluded", "n_cv_missing"):
-        out[col] = out[col].astype("int32")
+        out[col] = out[col].fillna(0).astype("int32")
     return out
+
+
+def _summarise_hour(sub: pd.DataFrame) -> pd.Series:
+    valid = sub[sub["_valid"]]
+    counts = valid["cv_n_vehicle"]
+    row = {
+        "n_counted": len(valid),
+        "n_needs_review": int(sub["_suspect"].sum()),
+        "n_corrupt_excluded": int(sub["_corrupt_counted"].sum()),
+        "n_cv_missing": int((sub["cv_scope"] != "in_scope").sum()),
+        # unfiltered mean, kept so the exclusion is auditable rather than invisible
+        "mean_n_vehicle_all": sub.loc[sub["cv_scope"] == "in_scope", "cv_n_vehicle"].mean(),
+        # within-hour spread: 6 frames of "12" is not the same hour as 1, 3, 18, 4, 2, 12
+        "std_n_vehicle": counts.std() if len(counts) > 1 else np.nan,
+        "median_n_vehicle": counts.median() if len(counts) else np.nan,
+    }
+    for kind in COUNT_KINDS:
+        row[f"mean_n_{kind}"] = valid[f"cv_n_{kind}"].mean()
+    for src, dst in COVARIATES.items():
+        row[dst] = valid[src].mean()
+    return pd.Series(row)
 
 
 def crosscheck(mine: pd.DataFrame, his_path: Path | str = CV_HOUR) -> dict[str, object]:

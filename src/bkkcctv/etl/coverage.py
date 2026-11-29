@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from . import enums
+from . import clean, enums
 from .config import MIN_USABLE_IMAGES, OPERATING_HOURS
 
 STATUSES = ["ok", "all_flagged", "no_images"]
@@ -115,6 +115,8 @@ def camera_hour(images: pd.DataFrame, features: pd.DataFrame | None = None,
         if "light_phase" in df.columns:
             df["light_phase"] = pd.Categorical(df["light_phase"],
                                                categories=enums.LIGHT_PHASES, ordered=True)
+        # identical text/dtype handling to images.parquet — one schema, one set of rules
+        df = clean.cast_frames(clean.strip_text(df))
     return df
 
 

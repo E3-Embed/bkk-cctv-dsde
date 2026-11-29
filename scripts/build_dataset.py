@@ -31,8 +31,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from bkkcctv.etl import cameras as cameras_etl
 from bkkcctv.etl import clean, coverage, cv, quality        # noqa: E402
-from bkkcctv.etl.config import (CAMERAS_CSV, CAMERAS_PARQUET, CAMERA_HOUR_EXTERNAL,  # noqa: E402
+from bkkcctv.etl.config import (CAMERAS_CSV, ROIS_JSON, CAMERAS_PARQUET, CAMERA_HOUR_EXTERNAL,  # noqa: E402
                                CAMERA_HOUR_PARQUET, COVERAGE_CSV, IMAGES_PARQUET,
                                PROCESSED_DIR, QUALITY_CSV)
 
@@ -89,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
                       validate="one_to_one")
         for col in ("n_counted", "n_needs_review", "n_corrupt_excluded", "n_cv_missing"):
             ch[col] = ch[col].fillna(0).astype("int32")
+        ch["cv_ok"] = ch["cv_ok"].fillna(False).astype(bool)
         excluded = int(images.loc[images["is_corrupted"], "cv_scope"].eq("in_scope").sum())
         print(f"  cv: {int(ch['n_counted'].sum()):,} counted frames, "
               f"{excluded:,} corrupt frames refused (of "
@@ -104,10 +106,14 @@ def main(argv: list[str] | None = None) -> int:
     _write(ch, out_dir / CAMERA_HOUR_PARQUET.name, "camera_hour")
     ch[COVERAGE_COLUMNS].to_csv(out_dir / COVERAGE_CSV.name, index=False, encoding="utf-8")
 
-    # 3. cameras ----------------------------------------------------------------------------
-    cameras = pd.read_csv(CAMERAS_CSV)
-    cameras["camera_id"] = cameras["camera_id"].astype("int16")
-    _write(cameras.sort_values("camera_id"), out_dir / CAMERAS_PARQUET.name, "cameras")
+    # 3. cameras: metadata + ROI geometry (the normaliser for cross-camera counts) -----------
+    cv_cameras = set(cv.load_images()["camera_id"].astype(int)) if has_cv else None
+    cams = cameras_etl.build(CAMERAS_CSV, ROIS_JSON, cv_cameras)
+    cam_stats = cameras_etl.summary(cams)
+    print(f"cameras: {cam_stats['cameras']} cameras, {cam_stats['with_cv']} with CV, "
+          f"ROI area {cam_stats['roi_area_frac_range'][0]:.1%}-{cam_stats['roi_area_frac_range'][1]:.1%} "
+          f"of frame (median {cam_stats['roi_area_frac_median']:.1%})")
+    _write(cams, out_dir / CAMERAS_PARQUET.name, "cameras")
 
     # 4. gaps: what the doc quotes ----------------------------------------------
     gaps = coverage.gap_summary(images)
