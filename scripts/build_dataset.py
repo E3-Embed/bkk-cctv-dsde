@@ -58,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     # 1. images -----------------------------------------------------------------------------
     external = clean.read_external()
     flags = quality.load(args.quality)
+    quality.validate_against(flags, external)
     images = clean.build_images(external, flags)
     stats = clean.validate(images)
 

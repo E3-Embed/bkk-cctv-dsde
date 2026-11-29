@@ -10,6 +10,7 @@ images are embedded so Thai filenames never touch a URL, and the verdicts export
 Keyboard: 1 / 2 = verdict, 3 = unsure, ← → = navigate. Progress and verdicts are kept in
 localStorage, so closing the tab loses nothing. "Download decisions" writes review_decisions.csv
 with reason, camera_id, time, verdict, note, path.
+Saved decisions belong to the exact ordered review list and persist across days.
 
 The page and the decisions live in data/interim/ (gitignored) — this is a personal check, not
 a deliverable.
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -158,7 +160,7 @@ PAGE = """<!doctype html>
 </main>
 <script>
 const ITEMS = {items};
-const KEY = "cctv-review-{stamp}";
+const KEY = "cctv-review-{fingerprint}";
 let state = JSON.parse(localStorage.getItem(KEY) || "{{}}");
 let i = 0;
 
@@ -235,9 +237,12 @@ render();
 
 
 def _page(items: list[dict]) -> str:
-    import datetime as _dt
+    # Include row order because the page stores decisions by row index. Keep the key stable
+    # across days and image re-encoding, but isolate different images, reasons and filters.
+    identities = [(it["reason"], it["camera_id"], it["time"], it["path"]) for it in items]
+    fingerprint = hashlib.sha256(json.dumps(identities, ensure_ascii=False).encode("utf-8")).hexdigest()
     return PAGE.format(total=len(items), items=json.dumps(items, ensure_ascii=False),
-                       stamp=_dt.date.today().isoformat())
+                       fingerprint=fingerprint)
 
 
 if __name__ == "__main__":

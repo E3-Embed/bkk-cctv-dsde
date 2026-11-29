@@ -30,26 +30,29 @@ python scripts/build_all.py        # หรือ: make data
 python -m pytest -q                # 46 tests
 ```
 
-`build_all.py` รัน 3 ขั้นตามลำดับ และหยุดทันทีถ้าขั้นใดพัง:
+`build_all.py` ใช้ป้ายคุณภาพที่ commit ไว้ รัน 2 ขั้นตามลำดับ และหยุดทันทีถ้าขั้นใดพัง:
 
 ```
-image_external.csv.gz ─┐
-clean_metadata.csv ────┴─► [1] build_quality.py ─► image_quality.csv.gz
-                                                        │
-data/external/*.csv ────────────────────────────────────┴─► [2] build_dataset.py
-                                                              ├─► images.parquet
-                                                              ├─► camera_hour.parquet
-                                                              ├─► camera_hour_coverage.csv
-                                                              └─► cameras.parquet
-                                                                     │
-                                                                    [3] plot_data_quality.py
-                                                                     └─► docs/figures/*.png
+image_quality.csv.gz ─┐
+data/external/*.csv ──┴─► [1] build_dataset.py
+                              ├─► images.parquet
+                              ├─► camera_hour.parquet
+                              ├─► camera_hour_coverage.csv
+                              └─► cameras.parquet
+                                     │
+                                    [2] plot_data_quality.py
+                                     └─► docs/figures/*.png
 ```
 
 - **ไม่มี network** — อ่านจาก `data/external/` ซึ่งผลิตโดย `scripts/fetch_external.py` (แคช raw JSON ใน `data/raw/external/`)
 - **ไม่ต้องมีภาพ** — ไฟล์ `.jpg` อยู่บน Drive และไม่ถูกอ่านในขั้นนี้ทั้งหมด (ยกเว้นถ้ารัน `image_checks.py` เอง)
 - **idempotent** — รันซ้ำได้ผลเท่าเดิม เขียนทับทุกครั้ง
-- `build_dataset.py` ต้องการ `image_quality.csv.gz` ก่อน ถ้าไม่มีจะบอกให้ไปรันขั้น 1 (ไม่แอบข้าม)
+- `build_dataset.py` ต้องการ `image_quality.csv.gz` ก่อน ถ้าไม่มีจะบอกให้รัน `build_quality.py` (ไม่แอบข้าม)
+
+ขั้น build ตรวจคีย์ จำนวนแถว และ `is_blank` ของป้ายที่ตรึงไว้กับข้อมูลต้นทางก่อนเขียนตาราง
+ถ้าต้องการสร้างป้ายใหม่จาก FiftyOne export ที่เก็บไว้ในเครื่อง ให้รัน
+`python scripts/build_all.py --rebuild-quality` (ต้องมี `data/interim/clean_metadata.csv`)
+หรือ `python scripts/build_quality.py --source <path>` สำหรับไฟล์ export ที่อยู่ตำแหน่งอื่น
 
 ## 3. Data dictionary — `images.parquet` (79 คอลัมน์)
 
@@ -230,7 +233,7 @@ ch.merge(cams[["camera_id", "roi_area_frac"]], on="camera_id").assign(
 | `n_counted` | จำนวนภาพที่นับได้และใช้ในการเฉลี่ย |
 | `n_corrupt_excluded` | จำนวนภาพที่ CV นับไว้แต่ถูกกันออกเพราะเสีย |
 | `n_cv_missing` | จำนวนภาพในชั่วโมงนั้นที่วัดไม่ได้ (roi_mismatch หรือไม่มีผล CV) |
-| `n_needs_review` | จำนวนภาพที่ CV ติดธง `needs_review` (เบลอ/มืด/จ้า/คอนทราสต์ต่ำ) — **ยังอยู่ในค่าเฉลี่ย** |
+| `n_needs_review` | จำนวนภาพที่ CV ติดธง `needs_review` (เบลอ/มืด/จ้า/คอนทราสต์ต่ำ) **และอยู่ในค่าเฉลี่ย** — ไม่รวมภาพเสียที่ถูกกันออก จึงไม่เกิน `n_counted` |
 | `cv_ok` | `n_counted > 0` — False เมื่อไม่มีภาพให้นับ (ต่างจาก `coverage_ok` ที่เป็น True ได้ทั้งที่ไม่มีค่านับ เช่นกล้อง 1815) |
 | `std_n_vehicle`, `median_n_vehicle` | การกระจายของค่านับในชั่วโมงนั้น (6 ภาพ = 12,12,12,12,12,12 ต่างจาก 1,3,18,4,2,12 มาก) |
 | `mean_cv_brightness_mean`, `mean_cv_dark_ratio`, `mean_cv_bright_ratio`, `mean_cv_blur_score`, `mean_cv_contrast_std` | คุณภาพภาพเฉลี่ยของเฟรมที่ถูกนำมาเฉลี่ย — ใช้เป็นตัวแปรควบคุมได้โดยไม่ต้องโหลด `images.parquet` |
@@ -266,7 +269,7 @@ ch.merge(cams[["camera_id", "roi_area_frac"]], on="camera_id").assign(
 1. **`cv_quality_status = needs_review` ครอบคลุม 40,802 จาก 60,704 ภาพ (67%)** — เป็น *ประตูกัน*
    ใน pipeline ไม่ใช่ป้ายบอกว่าภาพเสีย อย่าใช้เป็นตัวกรองคุณภาพ ให้ใช้ `is_corrupted` ของเรา
    และถ้าจะจัดลำดับคิวตรวจ ใช้ `cv_quality_flags` + `cv_blur_score` / `cv_dark_ratio`
-   → ใน `camera_hour` ดู `n_needs_review`: **6,764 จาก 10,654 ชั่วโมง (63%) มีภาพติดธงเกินครึ่ง**
+   → ใน `camera_hour` ดู `n_needs_review`: **6,756 จาก 10,654 ชั่วโมง (63%) มีภาพติดธงเกินครึ่ง**
    นั่นคือสภาพปกติของชุดข้อมูลนี้ ไม่ใช่ข้อยกเว้น — ให้แบ่งชั้น (stratify) หรือถ่วงน้ำหนัก ไม่ใช่กรองทิ้ง
 2. **`review_status` ยังเป็น `not_reviewed` ทั้งหมด** — คอลัมน์ `final_*` จึงยังเป็นค่าทำนายของโมเดล
    (ตรงกับที่ `docs/computer_vision.md` ระบุ)
@@ -345,6 +348,6 @@ img[img.is_usable].groupby(["road_class", "hour"], observed=True).size().unstack
 ถ้าจะเทียบสัดส่วน ให้ใช้ `n_usable` เป็นตัวถ่วงน้ำหนัก หรือรายงาน `n_hours` กำกับเสมอ
 
 **เรื่องคุณภาพภาพที่ต้องรายงานคู่กับค่าเฉลี่ยเสมอ**: `n_needs_review` คือจำนวนภาพในชั่วโมงนั้นที่ CV
-ติดธงว่าคุณภาพไม่ดี (เบลอ/มืด/จ้า) แต่ยังนับรถ — 6,764 จาก 10,654 ชั่วโมงมีภาพติดธงเกินครึ่ง
+ติดธงว่าคุณภาพไม่ดี (เบลอ/มืด/จ้า) แต่ยังนับรถ — 6,756 จาก 10,654 ชั่วโมงมีภาพติดธงเกินครึ่ง
 ดังนั้น *อย่า* กรองชั่วโมงเหล่านี้ออก (จะเอียงไปทางกลางวันที่ภาพชัด) แต่ให้รายงานสัดส่วนกำกับ
 หรือใช้ `n_needs_review / n_counted` เป็นตัวแปรร่วม/น้ำหนัก

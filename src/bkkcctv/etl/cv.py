@@ -126,7 +126,7 @@ def hour_counts(with_cv: pd.DataFrame) -> pd.DataFrame:
     d["_valid"] = (d["cv_scope"] == "in_scope") & ~d["is_corrupted"].astype(bool)
     d["_corrupt_counted"] = (d["cv_scope"] == "in_scope") & d["is_corrupted"].astype(bool)
     # flagged for review (blur / dark / glare / low contrast) but still a real measurement
-    d["_suspect"] = d["cv_scope"].eq("in_scope") & d["cv_quality_status"].eq("needs_review")
+    d["_suspect"] = d["_valid"] & d["cv_quality_status"].eq("needs_review")
 
     out = (d.groupby(["camera_id", "time"], observed=True)
             .apply(_summarise_hour, include_groups=False)
