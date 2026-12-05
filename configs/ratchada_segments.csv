@@ -1,0 +1,6 @@
+upstream,downstream,direction,source
+211,215,north,Rama 9 via Thiam Ruam Mit
+215,119,north,Thiam Ruam Mit and Huai Khwang toward Sutthisan
+219,212,south,Sutthisan toward Huai Khwang then Rama 9
+127,225,north,Ratchada-Lat Phrao toward Ratchayothin
+224,126,south,Ratchayothin toward Ratchada-Lat Phrao
