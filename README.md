@@ -12,9 +12,9 @@
 | Required: Web scraping (≥ 3 แหล่ง) | เสร็จ (5 แหล่ง) | [docs/external_data.md](docs/external_data.md) |
 | Computer Vision | มีผลรันพร้อมวิเคราะห์ | YOLO26s fine-tuned บนภาพต้นฉบับจาก 99 กล้อง |
 | 1. Data Engineering | เสร็จ | [docs/data_engineering.md](docs/data_engineering.md) — ทำความสะอาด ตรวจคุณภาพภาพ ตาราง gold (images / camera_hour / cameras) นโยบายความครบของข้อมูล และ workflow คำสั่งเดียว (`make data`) |
-| 2. Data Science | ยังไม่เสร็จ | วิเคราะห์ pattern และความสัมพันธ์กับข้อมูลภายนอก |
+| 2. Data Science | เสร็จ | [โน้ตบุ๊กวิเคราะห์](notebooks/traffic_data_science.ipynb) — ความไม่สมดุลระหว่างทิศทาง ฝน เวลาหน่วงบนรัชดาฯ และรูปแบบรายวัน |
 | 3. BI Dashboard | ยังไม่เสร็จ | แสดงผลตามกล้อง พื้นที่ และเวลา |
-| 4. Insights | ยังไม่เสร็จ | สรุปข้อค้นพบและข้อจำกัด |
+| 4. Insights | เสร็จ | [ข้อค้นพบ 4 ข้อ](reports/traffic_insights.md) พร้อมตัวเลข ข้อเสนอแนะ และข้อจำกัด |
 
 ## ข้อมูล
 
@@ -55,6 +55,21 @@
 - **Human review** มี **41,797 ภาพ** ในคิวของรอบรัน แบ่งเป็นภาพที่ถูก flag **40,802 ภาพ** และภาพสุ่มตรวจ **995 ภาพ** ผลที่เผยแพร่รอบนี้ยังเป็นค่าทำนายจากโมเดล แม้ชื่อคอลัมน์จะขึ้นต้นด้วย `final_`
 
 ## เริ่มต้น
+
+สำหรับ Data Science ให้ติดตั้ง `requirements.txt` และ Jupyter แล้วรัน `python scripts/build_dataset.py`
+จากโฟลเดอร์ repo เพื่อสร้างตาราง gold จากไฟล์ที่ commit ไว้ จากนั้นเปิด
+[`notebooks/traffic_data_science.ipynb`](notebooks/traffic_data_science.ipynb) และกด **Run All**
+ทุกครั้งที่รัน ผลสรุป CSV และกราฟจะอยู่ในโฟลเดอร์ย่อยของ `data/interim/traffic_analysis/`
+
+ผลสรุปสำหรับนำไปใช้กับ Dashboard มีพร้อมดาวน์โหลดใน [`data/processed/traffic_analysis/`](data/processed/traffic_analysis)
+ชุดนี้คำนวณจากภาพวันที่ 25–31 ส.ค. 2026 และตาราง gold ที่สร้างจาก commit `aefa64c` เวลาในตารางเป็นเวลาไทย (ICT)
+
+| ผลวิเคราะห์ | CSV พร้อมใช้ | ระดับข้อมูล |
+|---|---|---|
+| Q1 ทิศทาง | [tidal_hour_profiles.csv](data/processed/traffic_analysis/tidal_hour_profiles.csv) · [tidal_swing.csv](data/processed/traffic_analysis/tidal_swing.csv) | คู่กล้อง × ชั่วโมงของวัน พร้อมดัชนีหลังปรับสเกลตามกล้อง (`mean_imbalance`) และดัชนีดิบ · หนึ่งแถวต่อคู่ พร้อมชั่วโมงสูงสุด/ต่ำสุด ระยะแกว่ง และ p-value |
+| Q2 ฝน | [rain_camera_effect.csv](data/processed/traffic_analysis/rain_camera_effect.csv) | หนึ่งแถวต่อกล้อง พร้อมค่าเฉลี่ยฝน–แห้ง ผลต่าง ช่วง leave-one-day-out และ p-value จากการสลับป้าย (`p_camera`, `p_family`) |
+| Q3 รัชดาฯ | [ratchada_lag_peaks.csv](data/processed/traffic_analysis/ratchada_lag_peaks.csv) | หนึ่งแถวต่อคู่กล้อง พร้อมค่าสหสัมพันธ์สูงสุดและที่ lag ศูนย์ |
+| Q4 รูปแบบรายวัน | [cluster_profiles.csv](data/processed/traffic_analysis/cluster_profiles.csv) · [cluster_members.csv](data/processed/traffic_analysis/cluster_members.csv) | โปรไฟล์รายชั่วโมงของแต่ละกลุ่ม และคีย์ `camera_id` สำหรับเชื่อมกล้องกับกลุ่ม |
 
 ตัวอย่างสำหรับ PowerShell บน Windows รันจากโฟลเดอร์ repo:
 
