@@ -66,8 +66,8 @@
 
 | ผลวิเคราะห์ | CSV พร้อมใช้ | ระดับข้อมูล |
 |---|---|---|
-| Q1 ทิศทาง | [tidal_hour_profiles.csv](data/processed/traffic_analysis/tidal_hour_profiles.csv) | คู่กล้อง × ชั่วโมงของวัน พร้อมจำนวนชั่วโมงที่เทียบได้ |
-| Q2 ฝน | [rain_camera_effect.csv](data/processed/traffic_analysis/rain_camera_effect.csv) | หนึ่งแถวต่อกล้อง พร้อมค่าเฉลี่ยฝน–แห้ง ผลต่าง และธง `supported` |
+| Q1 ทิศทาง | [tidal_hour_profiles.csv](data/processed/traffic_analysis/tidal_hour_profiles.csv) · [tidal_swing.csv](data/processed/traffic_analysis/tidal_swing.csv) | คู่กล้อง × ชั่วโมงของวัน พร้อมดัชนีหลังปรับสเกลตามกล้อง (`mean_imbalance`) และดัชนีดิบ · หนึ่งแถวต่อคู่ พร้อมชั่วโมงสูงสุด/ต่ำสุด ระยะแกว่ง และ p-value |
+| Q2 ฝน | [rain_camera_effect.csv](data/processed/traffic_analysis/rain_camera_effect.csv) | หนึ่งแถวต่อกล้อง พร้อมค่าเฉลี่ยฝน–แห้ง ผลต่าง ช่วง leave-one-day-out และ p-value จากการสลับป้าย (`p_camera`, `p_family`) |
 | Q3 รัชดาฯ | [ratchada_lag_peaks.csv](data/processed/traffic_analysis/ratchada_lag_peaks.csv) | หนึ่งแถวต่อคู่กล้อง พร้อมค่าสหสัมพันธ์สูงสุดและที่ lag ศูนย์ |
 | Q4 รูปแบบรายวัน | [cluster_profiles.csv](data/processed/traffic_analysis/cluster_profiles.csv) · [cluster_members.csv](data/processed/traffic_analysis/cluster_members.csv) | โปรไฟล์รายชั่วโมงของแต่ละกลุ่ม และคีย์ `camera_id` สำหรับเชื่อมกล้องกับกลุ่ม |
 
