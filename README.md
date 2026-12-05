@@ -12,9 +12,9 @@
 | Required: Web scraping (≥ 3 แหล่ง) | เสร็จ (5 แหล่ง) | [docs/external_data.md](docs/external_data.md) |
 | Computer Vision | มีผลรันพร้อมวิเคราะห์ | YOLO26s fine-tuned บนภาพต้นฉบับจาก 99 กล้อง |
 | 1. Data Engineering | เสร็จ | [docs/data_engineering.md](docs/data_engineering.md) — ทำความสะอาด ตรวจคุณภาพภาพ ตาราง gold (images / camera_hour / cameras) นโยบายความครบของข้อมูล และ workflow คำสั่งเดียว (`make data`) |
-| 2. Data Science | ยังไม่เสร็จ | วิเคราะห์ pattern และความสัมพันธ์กับข้อมูลภายนอก |
+| 2. Data Science | เสร็จ | [โน้ตบุ๊กวิเคราะห์](notebooks/traffic_data_science.ipynb) — ความไม่สมดุลระหว่างทิศทาง ฝน เวลาหน่วงบนรัชดาฯ และรูปแบบรายวัน |
 | 3. BI Dashboard | ยังไม่เสร็จ | แสดงผลตามกล้อง พื้นที่ และเวลา |
-| 4. Insights | ยังไม่เสร็จ | สรุปข้อค้นพบและข้อจำกัด |
+| 4. Insights | เสร็จ | [ข้อค้นพบ 5 ข้อ](reports/traffic_insights.md) พร้อมตัวเลข ข้อเสนอแนะ และข้อจำกัด |
 
 ## ข้อมูล
 
@@ -55,6 +55,11 @@
 - **Human review** มี **41,797 ภาพ** ในคิวของรอบรัน แบ่งเป็นภาพที่ถูก flag **40,802 ภาพ** และภาพสุ่มตรวจ **995 ภาพ** ผลที่เผยแพร่รอบนี้ยังเป็นค่าทำนายจากโมเดล แม้ชื่อคอลัมน์จะขึ้นต้นด้วย `final_`
 
 ## เริ่มต้น
+
+สำหรับ Data Science ให้ติดตั้ง `requirements.txt` และ Jupyter แล้วรัน `python scripts/build_dataset.py`
+จากโฟลเดอร์ repo เพื่อสร้างตาราง gold จากไฟล์ที่ commit ไว้ จากนั้นเปิด
+[`notebooks/traffic_data_science.ipynb`](notebooks/traffic_data_science.ipynb) และกด **Run All**
+ผลสรุป CSV และกราฟอยู่ใน `data/interim/traffic_analysis/`
 
 ตัวอย่างสำหรับ PowerShell บน Windows รันจากโฟลเดอร์ repo:
 
