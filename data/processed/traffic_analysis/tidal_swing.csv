@@ -1,0 +1,7 @@
+﻿camera_a,camera_b,hour_of_day_high,mean_imbalance_high,matched_hours_high,site,direction_a,direction_b,hour_of_day_low,mean_imbalance_low,matched_hours_low,swing,positive_days_high,negative_days_low,p_value
+136,137,20,0.25920818333339046,7,Big C Lat Phrao,Lat Phrao to Ratchada-Lat Phrao,Ratchada-Lat Phrao to Lat Phrao,6,-0.35627936224225215,6,0.6154875455756426,7,6,0.000999000999000999
+176,177,6,0.3391534384990518,6,Chatuchak Park,Lat Phrao to Kamphaeng Phet,Kamphaeng Phet to Lat Phrao,20,-0.24254200373196808,7,0.5816954422310199,5,6,0.001998001998001998
+178,179,7,0.2610886406427508,6,Phyathai 2 Hospital,Saphan Khwai to Victory Monument,Victory Monument to Saphan Khwai,19,-0.19191148492991114,7,0.4530001255726619,6,7,0.022977022977022976
+126,127,14,0.18923690218956,7,Ratchadaphisek Soi 30,Ratchayothin to Ratchada-Lat Phrao,Ratchada-Lat Phrao to Ratchayothin,7,-0.1837137138344808,6,0.3729506160240408,7,5,0.004995004995004995
+224,225,16,0.08997572364454506,7,Criminal Court,Ratchayothin to Ratchada-Lat Phrao,Ratchada-Lat Phrao to Ratchayothin,6,-0.26873071395177867,6,0.3587064375963237,6,6,0.04995004995004995
+233,1063,19,0.06961614739824203,7,Chitralada Villa,Ratchawithi to Wat Benchamabophit,From Wat Benchamabophit,20,-0.16312394500235977,7,0.23274009240060178,6,6,0.8271728271728271
