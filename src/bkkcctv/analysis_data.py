@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from bkkcctv.etl.config import OPERATING_HOURS
@@ -46,8 +47,18 @@ def prepare(images: pd.DataFrame, grid: pd.DataFrame, cameras: pd.DataFrame) -> 
     frames["captured_at"] = pd.to_datetime(frames["captured_at"], errors="raise")
     if frames[["camera_id", "captured_at", "vehicles"]].isna().any().any() or frames["vehicles"].lt(0).any():
         raise ValueError("Counted images must have camera, local capture time and a nonnegative vehicle count")
-    if int(grid["n_counted"].sum()) != len(frames):
-        raise ValueError("images and camera_hour counts disagree. Rebuild both from the same commit.")
+    keys = ["camera_id", "time"]
+    expected = grid.set_index(keys)
+    observed = frames.assign(time=frames["captured_at"].dt.floor("h")).groupby(keys)["vehicles"].agg(["size", "mean"])
+    counts = observed["size"].reindex(expected.index, fill_value=0)
+    if (len(observed.index.difference(expected.index))
+            or not counts.eq(expected["n_counted"]).fillna(False).all()):
+        raise ValueError("images and camera_hour counts disagree by camera-hour. Rebuild both from the same commit.")
+    means = observed["mean"].reindex(expected.index)
+    if not np.allclose(means.to_numpy(dtype=float, na_value=np.nan),
+                       expected["mean_n_vehicle"].to_numpy(dtype=float, na_value=np.nan),
+                       rtol=1e-9, atol=1e-9, equal_nan=True):
+        raise ValueError("images and camera_hour means disagree by camera-hour. Rebuild both from the same commit.")
     use_hour = grid["coverage_ok"] & grid["n_counted"].ge(MIN_COUNTED)
     hours = grid.loc[use_hour].rename(columns={"mean_n_vehicle": "vehicles"}).copy()
     hours["hour_of_day"] = hours["time"].dt.hour

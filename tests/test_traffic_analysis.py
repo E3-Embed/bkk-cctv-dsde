@@ -31,6 +31,24 @@ def test_gold_coverage_keeps_missing_distinct_from_zero():
         analysis_data.prepare(images, grid.assign(n_counted=[2, 0]), pd.DataFrame())
 
 
+def test_gold_tables_must_agree_at_each_camera_hour():
+    time = pd.Timestamp("2026-08-25 08:10")
+    images = pd.DataFrame({
+        "camera_id": [1] * 3 + [2] * 4, "captured_at": [time] * 7,
+        "cv_n_vehicle": [1] * 3 + [10] * 4,
+        "cv_scope": ["in_scope"] * 7, "is_corrupted": [False] * 7,
+    })
+    grid = pd.DataFrame({
+        "camera_id": [1, 2], "time": [time.floor("h")] * 2, "coverage_ok": [True, True],
+        "n_counted": [3, 4], "mean_n_vehicle": [1, 10],
+    })
+    assert len(analysis_data.prepare(images, grid, pd.DataFrame()).hours) == 2
+    with pytest.raises(ValueError, match="counts disagree by camera-hour"):
+        analysis_data.prepare(images, grid.assign(n_counted=[4, 3]), pd.DataFrame())
+    with pytest.raises(ValueError, match="means disagree by camera-hour"):
+        analysis_data.prepare(images, grid.assign(mean_n_vehicle=[10, 1]), pd.DataFrame())
+
+
 def test_rain_pairs_only_comparable_hours_and_excludes_drizzle():
     hours = pd.DataFrame({
         "camera_id": [1] * 6, "hour_of_day": [10, 10, 10, 11, 11, 10],
