@@ -1,5 +1,8 @@
 """Exploratory traffic comparisons using the cleaned camera-hour contract."""
 
+from itertools import permutations, product
+from math import factorial, prod
+
 import numpy as np
 import pandas as pd
 
@@ -150,31 +153,42 @@ def _rain_effects(hours: pd.DataFrame) -> pd.Series:
     return (strata["mean_vehicles_wet"] - strata["mean_vehicles_dry"]).groupby(strata["camera_id"]).mean()
 
 
-def rain_permutation(hours: pd.DataFrame, n_permutations: int = 200, seed: int = 42) -> pd.DataFrame:
-    """Shuffle rainfall within camera x hour-of-day x day-type and recompute each camera's effect.
+def rain_permutation(
+    hours: pd.DataFrame, weather_grid: pd.DataFrame, n_permutations: int = 1000, seed: int = 42,
+) -> pd.DataFrame:
+    """Reassign complete weather days jointly across cameras within weekday/weekend.
 
-    ``p_camera`` compares a camera with its own shuffled effects. ``p_family`` compares
-    it with the largest absolute effect over all cameras in each shuffle, so it already
-    accounts for picking the most extreme cameras out of ~100. Both are add-one corrected.
-    Shuffling keeps each stratum's traffic values and rain amounts but breaks their pairing.
+    Keep traffic observations and missing counts fixed. The same date mapping for every
+    camera and hour preserves shared weather and within-day rain patterns. Compare
+    each observed effect to its camera's null distribution and to the maximum across
+    cameras. Enumerate small permutation spaces, or use an add-one Monte Carlo estimate.
     """
-    keys = ["camera_id", "hour_of_day", "is_weekend"]
-    base = hours.sort_values(keys, kind="stable").reset_index(drop=True)
-    group = base.groupby(keys, sort=False).ngroup().to_numpy()
-    precipitation = base["precipitation"].to_numpy()
-    observed = _rain_effects(base).abs()
+    weather = weather_grid.assign(date=weather_grid["time"].dt.date, hour_of_day=weather_grid["time"].dt.hour)
+    weather = weather.set_index(["camera_id", "date", "hour_of_day"], verify_integrity=True)["precipitation"]
+    days = hours[["date", "is_weekend"]].drop_duplicates().sort_values("date")
+    blocks = [tuple(g["date"]) for _, g in days.groupby("is_weekend")]
+    dates = tuple(day for block in blocks for day in block)
+    exact = prod(factorial(len(block)) for block in blocks) <= n_permutations
     rng = np.random.default_rng(seed)
-    exceed_camera = pd.Series(0, index=observed.index)
-    exceed_family = pd.Series(0, index=observed.index)
-    for _ in range(n_permutations):
-        order = np.lexsort((rng.random(len(base)), group))
-        effects = _rain_effects(base.assign(precipitation=precipitation[order])).abs().reindex(observed.index)
-        exceed_camera += effects.ge(observed - 1e-12).astype(int)
+    if exact:
+        assignments = product(*(permutations(block) for block in blocks))
+    else:
+        assignments = ([rng.permutation(block) for block in blocks] for _ in range(n_permutations))
+    observed = _rain_effects(hours).abs()
+    trials = 0 if exact else 1
+    exceed_camera = pd.Series(trials, index=observed.index)
+    exceed_family = pd.Series(trials, index=observed.index)
+    for assignment in assignments:
+        mapping = dict(zip(dates, (day for block in assignment for day in block)))
+        index = pd.MultiIndex.from_arrays([hours["camera_id"], hours["date"].map(mapping), hours["hour_of_day"]])
+        effects = _rain_effects(hours.assign(precipitation=weather.reindex(index).to_numpy())).abs()
+        exceed_camera += effects.reindex(observed.index).ge(observed - 1e-12).astype(int)
         exceed_family += observed.le(effects.max() + 1e-12).astype(int)
+        trials += 1
     return pd.DataFrame({
         "camera_id": observed.index,
-        "p_camera": ((exceed_camera + 1) / (n_permutations + 1)).to_numpy(),
-        "p_family": ((exceed_family + 1) / (n_permutations + 1)).to_numpy(),
+        "p_camera": (exceed_camera / trials).to_numpy(),
+        "p_family": (exceed_family / trials).to_numpy(),
     })
 
 

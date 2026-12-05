@@ -93,24 +93,26 @@ def test_tidal_swing_finds_the_morning_evening_reversal():
     assert 0 < row["p_value"] <= 1
 
 
-def test_rain_permutation_returns_valid_pvalues_per_camera():
-    rng = np.random.default_rng(3)
+def test_rain_permutation_reassigns_whole_weather_days_across_cameras():
     rows = []
     for camera in [1, 2]:
-        for day in range(6):
+        for day in range(4):
             for hour in [8, 9, 10]:
                 wet = day % 2 == 0
+                time = pd.Timestamp("2026-08-25") + pd.Timedelta(days=day, hours=hour)
                 rows.append({
                     "camera_id": camera, "hour_of_day": hour, "is_weekend": False,
-                    "date": pd.Timestamp("2026-08-25").date() + pd.Timedelta(days=day),
+                    "date": time.date(), "time": time,
                     "precipitation": 2.0 if wet else 0.0,
-                    "vehicles": (20 if camera == 1 and wet else 10) + rng.normal(0, 0.1),
+                    "vehicles": 20 if wet else 10,
                 })
-    result = traffic_analysis.rain_permutation(pd.DataFrame(rows), n_permutations=100)
+    hours = pd.DataFrame(rows)
+    result = traffic_analysis.rain_permutation(hours, hours)
     assert result["camera_id"].tolist() == [1, 2]
-    assert result[["p_camera", "p_family"]].stack().between(0, 1).all()
-    assert result.set_index("camera_id").loc[1, "p_family"] < 0.05
-    assert result.set_index("camera_id").loc[2, "p_camera"] > 0.05
+    # Both cameras and all three hours see the same rain event. Of the six distinct
+    # wet-day selections, only the original and its inverse reach the observed effect.
+    assert result["p_camera"].tolist() == pytest.approx([1 / 3, 1 / 3])
+    assert result["p_family"].tolist() == pytest.approx([1 / 3, 1 / 3])
 
 
 def test_silhouette_is_high_for_separated_groups():
