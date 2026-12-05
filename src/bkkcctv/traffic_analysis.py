@@ -124,7 +124,7 @@ def ratchada(frames: pd.DataFrame, segments: pd.DataFrame) -> tuple[pd.DataFrame
         # The same upstream reference bins are used for each lag.
         shared = pd.concat(
             {"upstream": upstream, **{lag: downstream.shift(freq=-lag * step) for lag in offsets}},
-            axis=1,
+            axis=1, sort=True,
         ).dropna()
         if len(shared) < 24:
             continue
