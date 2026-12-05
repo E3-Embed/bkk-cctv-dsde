@@ -6,33 +6,6 @@ import pandas as pd
 from bkkcctv.analysis_data import POI_COLUMNS, RAIN_THRESHOLD_MM
 
 
-def model_accuracy(evaluation: pd.DataFrame, external: pd.DataFrame) -> pd.DataFrame:
-    """Stratify held-out count errors by capture context on the same test images."""
-    test = evaluation.loc[~evaluation["pipeline_failed"]].merge(
-        external[["image_path", "light_phase", "precipitation"]],
-        on="image_path", how="left", validate="one_to_one",
-    )
-    test["absolute_error"] = test["error_total"].abs()
-    high_count = test["gt_total"].quantile(0.75)
-    strata = {
-        "all": pd.Series(True, index=test.index),
-        "day": test["light_phase"].eq("day"),
-        "night": test["light_phase"].eq("night"),
-        "wet": test["precipitation"].ge(RAIN_THRESHOLD_MM),
-        "dry": test["precipitation"].eq(0),
-        "high_count": test["gt_total"].ge(high_count),
-    }
-    rows = []
-    for condition, mask in strata.items():
-        subset = test.loc[mask]
-        rows.append({
-            "condition": condition, "n_test_images": len(subset),
-            "count_mae": subset["absolute_error"].mean(), "count_bias": subset["error_total"].mean(),
-            "minimum_gt_for_high_count": high_count if condition == "high_count" else np.nan,
-        })
-    return pd.DataFrame(rows)
-
-
 def tidal(hours: pd.DataFrame, pairs: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     values = hours.pivot(index="time", columns="camera_id", values="vehicles")
     observed = []

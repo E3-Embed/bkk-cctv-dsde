@@ -14,7 +14,7 @@
 | 1. Data Engineering | เสร็จ | [docs/data_engineering.md](docs/data_engineering.md) — ทำความสะอาด ตรวจคุณภาพภาพ ตาราง gold (images / camera_hour / cameras) นโยบายความครบของข้อมูล และ workflow คำสั่งเดียว (`make data`) |
 | 2. Data Science | เสร็จ | [โน้ตบุ๊กวิเคราะห์](notebooks/traffic_data_science.ipynb) — ความไม่สมดุลระหว่างทิศทาง ฝน เวลาหน่วงบนรัชดาฯ และรูปแบบรายวัน |
 | 3. BI Dashboard | ยังไม่เสร็จ | แสดงผลตามกล้อง พื้นที่ และเวลา |
-| 4. Insights | เสร็จ | [ข้อค้นพบ 5 ข้อ](reports/traffic_insights.md) พร้อมตัวเลข ข้อเสนอแนะ และข้อจำกัด |
+| 4. Insights | เสร็จ | [ข้อค้นพบ 4 ข้อ](reports/traffic_insights.md) พร้อมตัวเลข ข้อเสนอแนะ และข้อจำกัด |
 
 ## ข้อมูล
 
