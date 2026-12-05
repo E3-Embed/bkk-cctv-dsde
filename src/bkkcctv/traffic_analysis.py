@@ -164,7 +164,9 @@ def rain_permutation(
     cameras. Enumerate small permutation spaces, or use an add-one Monte Carlo estimate.
     """
     weather = weather_grid.assign(date=weather_grid["time"].dt.date, hour_of_day=weather_grid["time"].dt.hour)
-    weather = weather.set_index(["camera_id", "date", "hour_of_day"], verify_integrity=True)["precipitation"]
+    weather = weather.set_index(["camera_id", "date", "hour_of_day"])["precipitation"]
+    if not weather.index.is_unique:
+        raise ValueError("Rain permutations require one weather row per camera-hour")
     days = hours[["date", "is_weekend"]].drop_duplicates().sort_values("date")
     blocks = [tuple(g["date"]) for _, g in days.groupby("is_weekend")]
     dates = tuple(day for block in blocks for day in block)
