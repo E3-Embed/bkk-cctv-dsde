@@ -59,7 +59,17 @@
 สำหรับ Data Science ให้ติดตั้ง `requirements.txt` และ Jupyter แล้วรัน `python scripts/build_dataset.py`
 จากโฟลเดอร์ repo เพื่อสร้างตาราง gold จากไฟล์ที่ commit ไว้ จากนั้นเปิด
 [`notebooks/traffic_data_science.ipynb`](notebooks/traffic_data_science.ipynb) และกด **Run All**
-ผลสรุป CSV และกราฟอยู่ใน `data/interim/traffic_analysis/`
+ทุกครั้งที่รัน ผลสรุป CSV และกราฟจะอยู่ในโฟลเดอร์ย่อยของ `data/interim/traffic_analysis/`
+
+ผลสรุปสำหรับนำไปใช้กับ Dashboard มีพร้อมดาวน์โหลดใน [`data/processed/traffic_analysis/`](data/processed/traffic_analysis)
+ชุดนี้คำนวณจากภาพวันที่ 25–31 ส.ค. 2026 และตาราง gold ที่สร้างจาก commit `aefa64c` เวลาในตารางเป็นเวลาไทย (ICT)
+
+| ผลวิเคราะห์ | CSV พร้อมใช้ | ระดับข้อมูล |
+|---|---|---|
+| Q1 ทิศทาง | [tidal_hour_profiles.csv](data/processed/traffic_analysis/tidal_hour_profiles.csv) | คู่กล้อง × ชั่วโมงของวัน พร้อมจำนวนชั่วโมงที่เทียบได้ |
+| Q2 ฝน | [rain_camera_effect.csv](data/processed/traffic_analysis/rain_camera_effect.csv) | หนึ่งแถวต่อกล้อง พร้อมค่าเฉลี่ยฝน–แห้ง ผลต่าง และธง `supported` |
+| Q3 รัชดาฯ | [ratchada_lag_peaks.csv](data/processed/traffic_analysis/ratchada_lag_peaks.csv) | หนึ่งแถวต่อคู่กล้อง พร้อมค่าสหสัมพันธ์สูงสุดและที่ lag ศูนย์ |
+| Q4 รูปแบบรายวัน | [cluster_profiles.csv](data/processed/traffic_analysis/cluster_profiles.csv) · [cluster_members.csv](data/processed/traffic_analysis/cluster_members.csv) | โปรไฟล์รายชั่วโมงของแต่ละกลุ่ม และคีย์ `camera_id` สำหรับเชื่อมกล้องกับกลุ่ม |
 
 ตัวอย่างสำหรับ PowerShell บน Windows รันจากโฟลเดอร์ repo:
 
