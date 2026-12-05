@@ -7,26 +7,88 @@ from bkkcctv.analysis_data import POI_COLUMNS, RAIN_THRESHOLD_MM
 
 
 def tidal(hours: pd.DataFrame, pairs: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Compare opposite directions after scaling each camera by its own mean.
+
+    Raw counts differ between cameras because of the view, zoom and ROI size, so a
+    raw (A - B) / (A + B) index mostly measures the cameras rather than the traffic
+    direction. Each camera is divided by its mean over the hours matched with its
+    pair, which removes that constant factor. The index is then 0 when both sides
+    are at the same share of their usual level, and its change across the day shows
+    which direction is relatively busier. Raw means and the raw index are kept for context.
+    """
     values = hours.pivot(index="time", columns="camera_id", values="vehicles")
     observed = []
     for row in pairs.itertuples(index=False):
         pair = values.reindex(columns=[row.camera_a, row.camera_b]).dropna()
         pair.columns = ["vehicles_a", "vehicles_b"]
-        total = pair["vehicles_a"] + pair["vehicles_b"]
-        pair = pair.loc[total.gt(0)].assign(
-            imbalance=(pair["vehicles_a"] - pair["vehicles_b"]) / total.where(total.gt(0)),
+        scale_a, scale_b = pair["vehicles_a"].mean(), pair["vehicles_b"].mean()
+        if not (scale_a > 0 and scale_b > 0):
+            continue
+        relative_a = pair["vehicles_a"] / scale_a
+        relative_b = pair["vehicles_b"] / scale_b
+        raw_total = pair["vehicles_a"] + pair["vehicles_b"]
+        keep = raw_total.gt(0)
+        pair = pair.loc[keep].assign(
+            relative_a=relative_a[keep], relative_b=relative_b[keep],
+            imbalance=((relative_a - relative_b) / (relative_a + relative_b))[keep],
+            raw_imbalance=((pair["vehicles_a"] - pair["vehicles_b"]) / raw_total)[keep],
             camera_a=row.camera_a, camera_b=row.camera_b,
         )
         observed.append(pair.reset_index())
+    if not observed:
+        raise ValueError("No camera pair has matched hours with nonzero counts on both sides")
     matched = pd.concat(observed, ignore_index=True)
     matched["hour_of_day"] = matched["time"].dt.hour
     profile = matched.groupby(["camera_a", "camera_b", "hour_of_day"], as_index=False).agg(
         mean_a=("vehicles_a", "mean"), mean_b=("vehicles_b", "mean"),
-        mean_imbalance=("imbalance", "mean"), matched_hours=("time", "size"),
+        mean_relative_a=("relative_a", "mean"), mean_relative_b=("relative_b", "mean"),
+        mean_imbalance=("imbalance", "mean"), mean_raw_imbalance=("raw_imbalance", "mean"),
+        matched_hours=("time", "size"),
     )
     profile["absolute_imbalance"] = profile["mean_imbalance"].abs()
     profile = profile.merge(pairs, on=["camera_a", "camera_b"], validate="many_to_one")
     return matched, profile.sort_values("absolute_imbalance", ascending=False)
+
+
+def tidal_swing(
+    matched: pd.DataFrame, profile: pd.DataFrame, min_matched: int = 4,
+    n_permutations: int = 1000, seed: int = 42,
+) -> pd.DataFrame:
+    """Summarize how far each pair's scaled index moves between its highest and lowest hour.
+
+    Scaling centres each pair's index near zero, so almost every pair "reverses" by
+    construction. The evidence is the size of the swing and whether it repeats on
+    each day. ``p_value`` is the share of hour-label shuffles within the pair whose
+    swing is at least as large as the observed one (add-one corrected).
+    """
+    usable = profile.loc[profile["matched_hours"].ge(min_matched)]
+    keys = ["camera_a", "camera_b"]
+    high = usable.loc[usable.groupby(keys)["mean_imbalance"].idxmax()]
+    low = usable.loc[usable.groupby(keys)["mean_imbalance"].idxmin()]
+    columns = keys + ["hour_of_day", "mean_imbalance", "matched_hours"]
+    swing = high[columns + ["site", "direction_a", "direction_b"]].merge(
+        low[columns], on=keys, suffixes=("_high", "_low"), validate="one_to_one"
+    )
+    swing["swing"] = swing["mean_imbalance_high"] - swing["mean_imbalance_low"]
+    rng = np.random.default_rng(seed)
+    consistent_high, consistent_low, p_values = [], [], []
+    for row in swing.itertuples(index=False):
+        rows = matched.loc[matched["camera_a"].eq(row.camera_a) & matched["camera_b"].eq(row.camera_b)]
+        hours_ok = usable.loc[usable["camera_a"].eq(row.camera_a) & usable["camera_b"].eq(row.camera_b), "hour_of_day"]
+        rows = rows.loc[rows["hour_of_day"].isin(hours_ok)]
+        consistent_high.append(int(rows.loc[rows["hour_of_day"].eq(row.hour_of_day_high), "imbalance"].gt(0).sum()))
+        consistent_low.append(int(rows.loc[rows["hour_of_day"].eq(row.hour_of_day_low), "imbalance"].lt(0).sum()))
+        values = rows["imbalance"].to_numpy()
+        labels = rows["hour_of_day"].to_numpy()
+        exceed = 0
+        for _ in range(n_permutations):
+            means = pd.Series(values).groupby(rng.permutation(labels)).mean()
+            exceed += means.max() - means.min() >= row.swing - 1e-12
+        p_values.append((exceed + 1) / (n_permutations + 1))
+    swing["positive_days_high"] = consistent_high
+    swing["negative_days_low"] = consistent_low
+    swing["p_value"] = p_values
+    return swing.sort_values("swing", ascending=False, ignore_index=True)
 
 
 def _rain_strata(hours: pd.DataFrame) -> pd.DataFrame:
@@ -81,6 +143,39 @@ def rain(hours: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         ranking["leave_day_max"] = ranking["camera_id"].map(sensitivity.max(axis=1))
         ranking["leave_day_runs"] = ranking["camera_id"].map(sensitivity.count(axis=1))
     return strata, ranking.sort_values(["supported", "absolute_effect"], ascending=False)
+
+
+def _rain_effects(hours: pd.DataFrame) -> pd.Series:
+    strata = _rain_strata(hours)
+    return (strata["mean_vehicles_wet"] - strata["mean_vehicles_dry"]).groupby(strata["camera_id"]).mean()
+
+
+def rain_permutation(hours: pd.DataFrame, n_permutations: int = 200, seed: int = 42) -> pd.DataFrame:
+    """Shuffle rainfall within camera x hour-of-day x day-type and recompute each camera's effect.
+
+    ``p_camera`` compares a camera with its own shuffled effects. ``p_family`` compares
+    it with the largest absolute effect over all cameras in each shuffle, so it already
+    accounts for picking the most extreme cameras out of ~100. Both are add-one corrected.
+    Shuffling keeps each stratum's traffic values and rain amounts but breaks their pairing.
+    """
+    keys = ["camera_id", "hour_of_day", "is_weekend"]
+    base = hours.sort_values(keys, kind="stable").reset_index(drop=True)
+    group = base.groupby(keys, sort=False).ngroup().to_numpy()
+    precipitation = base["precipitation"].to_numpy()
+    observed = _rain_effects(base).abs()
+    rng = np.random.default_rng(seed)
+    exceed_camera = pd.Series(0, index=observed.index)
+    exceed_family = pd.Series(0, index=observed.index)
+    for _ in range(n_permutations):
+        order = np.lexsort((rng.random(len(base)), group))
+        effects = _rain_effects(base.assign(precipitation=precipitation[order])).abs().reindex(observed.index)
+        exceed_camera += effects.ge(observed - 1e-12).astype(int)
+        exceed_family += observed.le(effects.max() + 1e-12).astype(int)
+    return pd.DataFrame({
+        "camera_id": observed.index,
+        "p_camera": ((exceed_camera + 1) / (n_permutations + 1)).to_numpy(),
+        "p_family": ((exceed_family + 1) / (n_permutations + 1)).to_numpy(),
+    })
 
 
 def ratchada(frames: pd.DataFrame, segments: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -149,9 +244,8 @@ def _kmeans(values: np.ndarray, k: int) -> np.ndarray:
     return best_labels
 
 
-def cluster(
-    hours: pd.DataFrame, cameras: pd.DataFrame, profile_hours=range(6, 21)
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def daily_profiles(hours: pd.DataFrame, profile_hours=range(6, 21)) -> tuple[pd.DataFrame, pd.Series]:
+    """Hourly mean per camera divided by the camera's own mean, for cameras with every hour sampled."""
     mean = hours.groupby(["camera_id", "hour_of_day"], as_index=False).agg(
         vehicles=("vehicles", "mean"), days=("date", "nunique")
     )
@@ -160,11 +254,57 @@ def cluster(
     baseline = full.mean(axis=1)
     full = full.loc[baseline.gt(0)]
     baseline = baseline.loc[full.index]
-    normalized = full.div(baseline, axis=0)
-    if len(np.unique(normalized.to_numpy(), axis=0)) < 3:
-        raise ValueError("Three distinct, adequately sampled daily profiles are needed for clustering")
+    return full.div(baseline, axis=0), baseline
+
+
+def silhouette(values: np.ndarray, labels: np.ndarray) -> float:
+    """Mean silhouette width with Euclidean distance (0 for singleton clusters)."""
+    distance = np.sqrt(((values[:, None] - values[None]) ** 2).sum(axis=2))
+    scores = np.zeros(len(values))
+    clusters = np.unique(labels)
+    for i, label in enumerate(labels):
+        own = labels == label
+        if own.sum() < 2:
+            continue
+        a = distance[i, own].sum() / (own.sum() - 1)
+        b = min(distance[i, labels == other].mean() for other in clusters if other != label)
+        scores[i] = (b - a) / max(a, b)
+    return float(scores.mean())
+
+
+def silhouette_by_k(normalized: pd.DataFrame, ks=range(2, 7)) -> pd.DataFrame:
+    values = normalized.to_numpy()
+    return pd.DataFrame([
+        {"k": k, "silhouette": silhouette(values, _kmeans(values, k))} for k in ks
+    ])
+
+
+def group_difference_test(
+    values: pd.Series, groups: pd.Series, n_permutations: int = 5000, seed: int = 42
+) -> float:
+    """Permutation p-value for differences in group means (between-group sum of squares)."""
+    valid = values.notna() & groups.notna()
+    v = values[valid].to_numpy(float)
+    g = groups[valid].to_numpy()
+    center = v.mean()
+
+    def statistic(labels):
+        return sum((labels == k).sum() * (v[labels == k].mean() - center) ** 2 for k in np.unique(labels))
+
+    observed = statistic(g)
+    rng = np.random.default_rng(seed)
+    exceed = sum(statistic(rng.permutation(g)) >= observed - 1e-12 for _ in range(n_permutations))
+    return (exceed + 1) / (n_permutations + 1)
+
+
+def cluster(
+    hours: pd.DataFrame, cameras: pd.DataFrame, profile_hours=range(6, 21), k: int = 3
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    normalized, baseline = daily_profiles(hours, profile_hours)
+    if len(np.unique(normalized.to_numpy(), axis=0)) < k:
+        raise ValueError(f"{k} distinct, adequately sampled daily profiles are needed for clustering")
     # Stabilize identifiers by ordering clusters by peak hour, breaking ties by mean count.
-    labels = pd.Series(_kmeans(normalized.to_numpy(), 3), index=normalized.index)
+    labels = pd.Series(_kmeans(normalized.to_numpy(), k), index=normalized.index)
     raw_centers = normalized.groupby(labels).mean()
     order = pd.DataFrame({"peak": raw_centers.idxmax(axis=1), "mean": baseline.groupby(labels).mean()})
     order = order.sort_values(["peak", "mean"]).index

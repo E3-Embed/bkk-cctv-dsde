@@ -57,3 +57,63 @@ def test_ratchada_positive_lag_is_downstream_delay():
     assert curves["reference_bins"].nunique() == 1
     assert peaks.loc[0, "lag_minutes"] == 30
     assert peaks.loc[0, "pearson_r"] == pytest.approx(1)
+
+
+def _pair_hours(a, b, hours=(7, 8, 18, 19), days=4):
+    times = [pd.Timestamp(f"2026-08-{25 + day} {hour:02d}:00") for day in range(days) for hour in hours]
+    rows = []
+    for time in times:
+        rows += [
+            {"time": time, "camera_id": 1, "vehicles": a(time.hour)},
+            {"time": time, "camera_id": 2, "vehicles": b(time.hour)},
+        ]
+    pairs = pd.DataFrame({
+        "camera_a": [1], "camera_b": [2], "site": ["test"],
+        "direction_a": ["in"], "direction_b": ["out"],
+    })
+    return pd.DataFrame(rows), pairs
+
+
+def test_tidal_index_ignores_a_constant_camera_scale():
+    # Same timing on both sides, but camera 1 sees three times as many vehicles.
+    hours, pairs = _pair_hours(lambda h: 3 * (10 if h < 12 else 4), lambda h: 10 if h < 12 else 4)
+    _, profile = traffic_analysis.tidal(hours, pairs)
+    assert profile["mean_imbalance"].abs().max() == pytest.approx(0)
+    assert profile["mean_raw_imbalance"].min() == pytest.approx(0.5)
+
+
+def test_tidal_swing_finds_the_morning_evening_reversal():
+    hours, pairs = _pair_hours(lambda h: 10 if h < 12 else 4, lambda h: 4 if h < 12 else 10)
+    matched, profile = traffic_analysis.tidal(hours, pairs)
+    swing = traffic_analysis.tidal_swing(matched, profile, n_permutations=50)
+    row = swing.iloc[0]
+    assert row["hour_of_day_high"] < 12 < row["hour_of_day_low"]
+    assert row["swing"] == pytest.approx(2 * 6 / 14)
+    assert row["positive_days_high"] == row["negative_days_low"] == 4
+    assert 0 < row["p_value"] <= 1
+
+
+def test_rain_permutation_returns_valid_pvalues_per_camera():
+    rng = np.random.default_rng(3)
+    rows = []
+    for camera in [1, 2]:
+        for day in range(6):
+            for hour in [8, 9, 10]:
+                wet = day % 2 == 0
+                rows.append({
+                    "camera_id": camera, "hour_of_day": hour, "is_weekend": False,
+                    "date": pd.Timestamp("2026-08-25").date() + pd.Timedelta(days=day),
+                    "precipitation": 2.0 if wet else 0.0,
+                    "vehicles": (20 if camera == 1 and wet else 10) + rng.normal(0, 0.1),
+                })
+    result = traffic_analysis.rain_permutation(pd.DataFrame(rows), n_permutations=100)
+    assert result["camera_id"].tolist() == [1, 2]
+    assert result[["p_camera", "p_family"]].stack().between(0, 1).all()
+    assert result.set_index("camera_id").loc[1, "p_family"] < 0.05
+    assert result.set_index("camera_id").loc[2, "p_camera"] > 0.05
+
+
+def test_silhouette_is_high_for_separated_groups():
+    values = np.array([[0, 0], [0, 0.1], [5, 5], [5, 5.1]])
+    assert traffic_analysis.silhouette(values, np.array([0, 0, 1, 1])) > 0.9
+    assert traffic_analysis.silhouette(values, np.array([0, 1, 0, 1])) < 0
