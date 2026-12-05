@@ -293,24 +293,6 @@ def silhouette_by_k(normalized: pd.DataFrame, ks=range(2, 7)) -> pd.DataFrame:
     ])
 
 
-def group_difference_test(
-    values: pd.Series, groups: pd.Series, n_permutations: int = 5000, seed: int = 42
-) -> float:
-    """Permutation p-value for differences in group means (between-group sum of squares)."""
-    valid = values.notna() & groups.notna()
-    v = values[valid].to_numpy(float)
-    g = groups[valid].to_numpy()
-    center = v.mean()
-
-    def statistic(labels):
-        return sum((labels == k).sum() * (v[labels == k].mean() - center) ** 2 for k in np.unique(labels))
-
-    observed = statistic(g)
-    rng = np.random.default_rng(seed)
-    exceed = sum(statistic(rng.permutation(g)) >= observed - 1e-12 for _ in range(n_permutations))
-    return (exceed + 1) / (n_permutations + 1)
-
-
 def cluster(
     hours: pd.DataFrame, cameras: pd.DataFrame, profile_hours=range(6, 21), k: int = 3
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
