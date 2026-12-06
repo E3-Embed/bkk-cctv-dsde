@@ -19,6 +19,7 @@ const hours = hoursJson as unknown as {
 };
 
 const byId = new Map(data.cameras.map((c) => [c.id, c]));
+const NO_SERIES: CameraSeries[] = [];
 const clusters = new Map(data.clusters.map((c) => [c.id, c]));
 
 function peakOf(series: CameraSeries[]) {
@@ -47,8 +48,8 @@ function CompareInner() {
   const camA = byId.get(a) ?? byId.get(fallbackA)!;
   const camB = byId.get(b) ?? byId.get(fallbackA)!;
 
-  const seriesA = hours.hoursByCamera[String(camA.id)] ?? [];
-  const seriesB = hours.hoursByCamera[String(camB.id)] ?? [];
+  const seriesA = hours.hoursByCamera[String(camA.id)] ?? NO_SERIES;
+  const seriesB = hours.hoursByCamera[String(camB.id)] ?? NO_SERIES;
   const peakA = useMemo(() => peakOf(seriesA), [seriesA]);
   const peakB = useMemo(() => peakOf(seriesB), [seriesB]);
 

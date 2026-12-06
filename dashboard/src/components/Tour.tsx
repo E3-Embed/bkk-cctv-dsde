@@ -41,8 +41,9 @@ export function Tour({
     const el = document.querySelector<HTMLElement>(`[data-tour="${steps[i]}"]`);
     targetRef.current = el;
     if (!el) {
-      setI((v) => v + 1);
-      return;
+      // ข้ามขั้นที่ไม่มีบนหน้านี้ ถ้าเป็นขั้นสุดท้ายให้ปิด tour (ไม่ให้ i เพิ่มเกินจำนวนขั้น)
+      const skip = window.setTimeout(() => (i < total - 1 ? setI(i + 1) : onClose()), 0);
+      return () => window.clearTimeout(skip);
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
@@ -62,7 +63,7 @@ export function Tour({
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure);
     };
-  }, [i, steps, measure]);
+  }, [i, steps, total, measure, onClose]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
