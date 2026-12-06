@@ -1,0 +1,547 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Daylight — paper white, copied from Resend's light docs + Linear's neutral hierarchy ── */
+  --color-canvas: #fafafa;
+  --color-panel: #ffffff;
+  --color-panel2: #f1f2f4;
+  --color-line: #e6e7e9;
+  --color-line-strong: #c9ccd1;
+  --color-ink: #0a0a0b;
+  --color-muted: #5f6368;
+  --color-faint: #6e7379;
+  --color-amber: #0077d4; /* accent (Resend #00A3FF, darkened for text on white) */
+  --color-amber-deep: #0063b2;
+  --color-honey: #0b7fd4;
+  --color-sage: #2e7d52;
+  --color-teal: #2e7d52;
+  --color-brick: #c23b2b;
+  --color-blue: #0077d4;
+  --color-sky: #0077d4;
+  --color-plum: #6b6470;
+  --color-steel1: #3b4048;
+  --color-steel2: #6a7078;
+  --color-steel3: #a6acb4;
+  --color-barsoft: #98a0a8;
+  --color-bargreen: #7c848c;
+  --color-weekend: #c9ccd1;
+
+  --font-sans: var(--font-inter), var(--font-anuphan), "Noto Sans Thai", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-newsreader), var(--font-trirong), Georgia, serif;
+  --font-thai-display: var(--font-trirong), var(--font-newsreader), serif;
+}
+
+:root[data-theme="obsidian"] {
+  /* ── Obsidian — Linear's measured neutrals + Resend's single blue accent ── */
+  --color-canvas: #08090a;
+  --color-panel: #0f1012;
+  --color-panel2: #17181b;
+  --color-line: #22242a;
+  --color-line-strong: #33363d;
+  --color-ink: #f7f8f8;
+  --color-muted: #8a8f98;
+  --color-faint: #82878f;
+  --color-amber: #4ea1ff;
+  --color-amber-deep: #7ab8ff;
+  --color-honey: #8fc2ff;
+  --color-sage: #63c98e;
+  --color-teal: #63c98e;
+  --color-brick: #f0736a;
+  --color-blue: #4ea1ff;
+  --color-sky: #4ea1ff;
+  --color-plum: #9aa0a8;
+  --color-steel1: #cfd3d9;
+  --color-steel2: #9aa0a8;
+  --color-steel3: #6b7078;
+  --color-barsoft: #8a9099;
+  --color-bargreen: #5f666f;
+  --color-weekend: #3f4348;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  button,
+  a,
+  input,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  body {
+    background:
+      radial-gradient(
+        900px 620px at 4% -12%,
+        color-mix(in oklab, var(--color-blue) 6%, transparent),
+        transparent 68%
+      ),
+      radial-gradient(
+        760px 560px at 98% 0%,
+        color-mix(in oklab, var(--color-sage) 3%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        680px 520px at 74% 104%,
+        color-mix(in oklab, var(--color-honey) 3%, transparent),
+        transparent 70%
+      ),
+      var(--color-canvas);
+    background-attachment: fixed;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[data-theme="obsidian"] body {
+    background:
+      radial-gradient(
+        900px 600px at 5% -10%,
+        color-mix(in oklab, var(--color-blue) 4%, transparent),
+        transparent 68%
+      ),
+      radial-gradient(
+        760px 520px at 98% 2%,
+        color-mix(in oklab, var(--color-amber) 2.5%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        680px 500px at 72% 104%,
+        color-mix(in oklab, var(--color-sage) 2%, transparent),
+        transparent 70%
+      ),
+      var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-blue) 24%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
+@layer components {
+  .panel {
+    background: color-mix(in oklab, var(--color-panel) 86%, transparent);
+    backdrop-filter: blur(14px) saturate(118%);
+    -webkit-backdrop-filter: blur(14px) saturate(118%);
+    border: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
+    border-radius: 8px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 24px 60px -52px rgb(10 10 11 / 0.18);
+  }
+
+  .glass-layer {
+    background: color-mix(in oklab, var(--color-panel) 88%, transparent);
+    backdrop-filter: blur(16px) saturate(115%);
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    border-color: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .panel,
+    .glass-layer {
+      background: var(--color-panel);
+    }
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .glass-control {
+    background: color-mix(in oklab, #ffffff 55%, var(--color-panel2));
+    border: 1px solid color-mix(in oklab, var(--color-ink) 9%, transparent);
+  }
+
+  html[data-theme="obsidian"] .panel {
+    background: var(--color-panel);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: var(--color-line);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 3%, transparent);
+  }
+
+  html[data-theme="obsidian"] .glass-layer {
+    background: color-mix(in oklab, var(--color-panel) 88%, transparent);
+    border-color: var(--color-line);
+    backdrop-filter: blur(10px) saturate(115%);
+    -webkit-backdrop-filter: blur(10px) saturate(115%);
+  }
+
+  html[data-theme="obsidian"] .glass-control {
+    background: var(--color-panel2);
+    border-color: var(--color-line);
+  }
+
+  .hairline {
+    background: var(--color-line);
+    height: 1px;
+    width: 100%;
+  }
+
+  .link-underline {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .link-underline:hover {
+    text-decoration-color: var(--color-amber);
+  }
+
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  .reveal {
+    animation: reveal-up 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  /* Control-room status line: hairline-framed mono metadata above the content */
+  .ticker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    border-block: 1px solid var(--color-line);
+    padding-block: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-faint);
+  }
+
+  /* Spotlight: cursor-following champagne wash on interactive panels */
+  .spot {
+    position: relative;
+    transition: border-color 200ms ease-out;
+  }
+
+  .spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      520px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in oklab, var(--color-amber) 7%, transparent),
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+  }
+
+  .spot:hover::before {
+    opacity: 1;
+  }
+
+  .spot:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spot::before {
+      display: none;
+    }
+  }
+
+  /* One-time hairline draw, used under the hero lede */
+  .draw-line {
+    height: 1px;
+    width: 96px;
+    background: var(--color-amber);
+    transform-origin: left;
+    animation: line-draw 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.35s both;
+  }
+
+  @keyframes line-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Route enter: content settles in on navigation */
+  .page-enter {
+    animation: page-in 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Heatmap crosshair: hovering one cell dims the rest of the strip */
+  .strip .cell {
+    transition: opacity 120ms ease-out, filter 120ms ease-out;
+  }
+
+  .strip:hover .cell {
+    opacity: 0.62;
+  }
+
+  .strip .cell:hover {
+    opacity: 1;
+    filter: brightness(1.12);
+  }
+
+  /* Selected-camera pulse on the map */
+  .map-pulse {
+    animation: map-pulse 1.9s ease-out infinite;
+  }
+
+  @keyframes map-pulse {
+    0% {
+      stroke-opacity: 0.75;
+    }
+    70%,
+    100% {
+      stroke-opacity: 0;
+    }
+  }
+
+  /* Collapsible sidebar handled by unlayered rules at the end of this file */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-aside,
+  .sb-content {
+    transition: none;
+  }
+}
+
+/* Leaflet */
+.leaflet-container {
+  background: var(--color-canvas);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: var(--color-muted) !important;
+  font-size: 10px !important;
+}
+
+html[data-theme="obsidian"] .leaflet-control-attribution {
+  background: rgba(13, 12, 10, 0.82) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-blue) !important;
+}
+
+.leaflet-bar a {
+  background: var(--color-panel) !important;
+  color: var(--color-ink) !important;
+  border-color: var(--color-line) !important;
+}
+
+.leaflet-bar a:hover {
+  background: var(--color-panel2) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 9%, transparent);
+  border-radius: 8px;
+  box-shadow: 0 18px 40px -24px rgb(24 32 31 / 0.35);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.leaflet-popup-content a {
+  color: var(--color-blue);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* �� Sidebar collapse (unlayered so it beats Tailwind utility layers) �� */
+:root {
+  --sb-w: 232px;
+}
+
+html[data-sidebar="collapsed"] {
+  --sb-w: 66px;
+}
+
+.sb-aside {
+  width: var(--sb-w);
+  transition: width 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sb-content {
+  padding-left: 0;
+}
+
+@media (min-width: 1024px) {
+  .sb-content {
+    padding-left: var(--sb-w);
+    transition: padding-left 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  html[data-sidebar="collapsed"] .sb-hide {
+    display: none;
+  }
+
+  html[data-sidebar="collapsed"] .sb-head {
+    flex-direction: column;
+    padding-inline: 0;
+    gap: 10px;
+  }
+
+  html[data-sidebar="collapsed"] .sb-nav a {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  html[data-sidebar="collapsed"] .sb-brand {
+    justify-content: center;
+    padding-inline: 0;
+    gap: 0;
+  }
+
+  html[data-sidebar="collapsed"] .sb-controls {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  html[data-sidebar="collapsed"] .sb-controls > div {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  html[data-sidebar="collapsed"] .sb-foot {
+    padding-inline: 11px;
+  }
+
+  html[data-sidebar="collapsed"] .sb-divider {
+    margin-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-aside,
+  .sb-content {
+    transition: none;
+  }
+}
+/* Leaflet hover tooltip */
+.leaflet-tooltip.cam-tip {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  box-shadow: none;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.leaflet-tooltip-top.cam-tip::before {
+  border-top-color: var(--color-line);
+}
+
+.leaflet-tooltip.cam-tip::before {
+  background: var(--color-panel);
+}
+
+/* Circular theme reveal (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(140vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
