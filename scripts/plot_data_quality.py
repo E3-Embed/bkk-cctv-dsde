@@ -112,7 +112,7 @@ def quality_flags(images: pd.DataFrame, out: Path, dpi: int) -> None:
         "is_low_information": images["is_low_information"],
         "is_blurry": images["is_blurry"],
     }
-    counts = pd.Series({k: int(v.sum()) for k, v in flags.items()}).sort_values()
+    counts = pd.Series({k: int(v.sum()) for k, v in flags.items()}).sort_values(kind="stable")  # ลำดับคงที่เมื่อค่าเท่ากัน
     fig, ax = plt.subplots(figsize=(9, 4.5))
     bars = ax.barh(counts.index, counts.values, color="#1565c0")
     for bar, n in zip(bars, counts.values):
