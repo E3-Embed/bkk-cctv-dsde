@@ -318,7 +318,6 @@ const th: Record<string, string> = {
   "about.generated": "ข้อมูล JSON สร้างเมื่อ",
 
   "footer.source": "ข้อมูล: E3-Embed/bkk-cctv-dsde · ตาราง gold 25–31 ส.ค. 2026",
-  "footer.note": "ผลนับจากโมเดล ยังไม่ผ่านการตรวจทานโดยมนุษย์ทั้งหมด",
   "footer.updated": "สร้างเมื่อ {d}",
   "footer.dataLabel": "ที่มา",
   "footer.periodLabel": "ช่วงข้อมูล",
@@ -636,7 +635,6 @@ const en: Record<string, string> = {
   "about.generated": "JSON data generated",
 
   "footer.source": "Source: E3-Embed/bkk-cctv-dsde · gold tables 25–31 Aug 2026",
-  "footer.note": "Model counts; human review is not complete",
   "footer.updated": "Built {d}",
   "footer.dataLabel": "Source",
   "footer.periodLabel": "Period",

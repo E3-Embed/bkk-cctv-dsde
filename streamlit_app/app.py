@@ -222,9 +222,10 @@ def ticker():
 # Charts
 # --------------------------------------------------------------------------
 
-def finalize(chart, height=260):
+def finalize(chart, height=None):
+    c = chart.properties(height=height) if height else chart
     return (
-        chart.properties(height=height)
+        c
         .configure_view(strokeOpacity=0)
         .configure_axis(
             gridColor=P["line"],
@@ -464,7 +465,7 @@ def page_overview():
 
     st.markdown(
         f"<div class='bkk-note'>ข้อมูลครอบคลุม {t['coverageOk'] / t['coverageRows'] * 100:.1f}% "
-        f"({t['coverageOk']:,} ชั่วโมง–กล้อง) · ผลนับจากโมเดล ยังไม่ผ่านการตรวจทานโดยมนุษย์ทั้งหมด</div>",
+        f"({t['coverageOk']:,} ชั่วโมง–กล้อง) · ผลนับจากโมเดล YOLO26s</div>",
         unsafe_allow_html=True,
     )
 
@@ -534,10 +535,7 @@ def page_map():
         get_fill_color="rgb",
         get_radius="radius",
         pickable=True,
-        stroked=True,
-        get_line_color=[10, 10, 11],
-        line_width_min_pixels=1,
-        opacity=0.92,
+        opacity=0.6,
     )
     deck = pdk.Deck(
         layers=[layer],
@@ -546,7 +544,7 @@ def page_map():
         map_provider="carto",
         tooltip={"html": "<b>{name}</b><br/>#{id} · {value} คัน/ภาพ", "style": {"fontSize": "12px"}},
     )
-    st.pydeck_chart(deck, use_container_width=True)
+    st.pydeck_chart(deck, width="stretch")
 
     legend = " · ".join(
         f"<span style='color:{CLUSTER_COLORS[c['id']]}'>●</span> {c['labelTh']}" for c in DASH["clusters"]
@@ -566,6 +564,7 @@ def page_map():
                     "กลุ่ม": CLUSTER_LABEL.get(c.get("cluster"), "–"),
                     "คัน/ภาพ": c.get("meanVehicles"),
                     "ทิศทาง": c.get("directionEn") or "–",
+                    "ลิงก์": f"/camera?camera={c['id']}",
                 }
                 for c in sorted(visible, key=lambda x: -(x.get("meanVehicles") or 0))
             ]
@@ -573,7 +572,10 @@ def page_map():
         hide_index=True,
         width="stretch",
         height=320,
-        column_config={"คัน/ภาพ": st.column_config.NumberColumn(format="%.1f")},
+        column_config={
+            "คัน/ภาพ": st.column_config.NumberColumn(format="%.1f"),
+            "ลิงก์": st.column_config.LinkColumn("เปิด", display_text="เปิด"),
+        },
     )
 
 
@@ -642,8 +644,9 @@ def page_compare():
             x1, x2, x3 = st.columns(3)
             x1.metric("เฉลี่ย", f"{cam['meanVehicles']:.1f}")
             peak = max(series(cid).items(), key=lambda kv: kv[1]) if series(cid) else (0, 0)
-            x2.metric("พีค", f"{peak[0]:02d}:00", f"{peak[1]:.1f} คัน/ภาพ")
+            x2.metric("พีค", f"{peak[0]:02d}:00")
             x3.metric("ภาพใช้ได้", f"{cam['usablePct']:.1f}%")
+            st.caption(f"ค่าพีค {peak[1]:.1f} คัน/ภาพ · {cam['counted']:,} ภาพที่นับได้")
 
 
 def page_insights():
@@ -737,7 +740,11 @@ def page_insights():
         .mark_bar(size=14, color=P["accent"])
         .encode(
             y=alt.Y("คู่:N", sort="-x", axis=alt.Axis(title=None)),
-            x=alt.X("r:Q", scale=alt.Scale(domain=[0, 0.4]), axis=alt.Axis(title="สหสัมพันธ์สูงสุด (r)")),
+            x=alt.X(
+                "r:Q",
+                scale=alt.Scale(domain=[0, 0.4]),
+                axis=alt.Axis(title="สหสัมพันธ์สูงสุด (r)", values=[0, 0.1, 0.2, 0.3, 0.4], format=".1f"),
+            ),
             tooltip=["คู่", "lag", alt.Tooltip("r:Q", format=".3f")],
         )
         .properties(height=220)
@@ -754,31 +761,42 @@ def page_insights():
 
     # 04 Clusters
     section("04 · รูปแบบรายวันแบ่งได้สามกลุ่ม")
-    rows = []
-    for c in DASH["clusters"]:
-        for p in c["profile"]:
-            rows.append({"กลุ่ม": c["labelTh"], "ชั่วโมง": p["hour"], "ค่า": p["value"]})
-    cl = pd.DataFrame(rows)
-    lines = (
-        alt.Chart(cl)
-        .mark_line(strokeWidth=2)
-        .encode(
-            x=alt.X("ชั่วโมง:O", axis=alt.Axis(values=[6, 9, 12, 15, 18, 20], title=None, labelAngle=0, labelOverlap=False)),
-            y=alt.Y("ค่า:Q", axis=alt.Axis(title="เท่าของค่าเฉลี่ยกล้อง")),
-            color=alt.Color(
-                "กลุ่ม:N",
-                scale=alt.Scale(
-                    domain=[c["labelTh"] for c in DASH["clusters"]],
-                    range=[CLUSTER_COLORS[c["id"]] for c in DASH["clusters"]],
+    cols = st.columns(3)
+    for col, c in zip(cols, DASH["clusters"]):
+        df = pd.DataFrame(c["profile"])
+        peak = df.loc[df["value"].idxmax()]
+        line = (
+            alt.Chart(df)
+            .mark_line(strokeWidth=2, color=CLUSTER_COLORS[c["id"]])
+            .encode(
+                x=alt.X(
+                    "hour:O",
+                    axis=alt.Axis(values=[6, 9, 12, 15, 18], title=None, labelAngle=0, labelOverlap=False),
                 ),
-                legend=alt.Legend(title=None),
-            ),
-            tooltip=["กลุ่ม", "ชั่วโมง", alt.Tooltip("ค่า:Q", format=".2f")],
+                y=alt.Y("value:Q", axis=alt.Axis(title=None)),
+                tooltip=[
+                    alt.Tooltip("hour:O", title="ชั่วโมง"),
+                    alt.Tooltip("value:Q", title="เท่าของค่าเฉลี่ย", format=".2f"),
+                ],
+            )
         )
-        .facet(columns=3)
-        .properties(height=180)
-    )
-    st.altair_chart(finalize(lines, 180), width="stretch")
+        rule = alt.Chart(pd.DataFrame({"y": [1]})).mark_rule(color=P["faint"], strokeDash=[3, 3]).encode(y="y:Q")
+        peak_df = pd.DataFrame([{**peak, "label": f"{int(peak['hour']):02d}:00"}])
+        dot = (
+            alt.Chart(peak_df)
+            .mark_point(size=50, color=CLUSTER_COLORS[c["id"]], filled=True)
+            .encode(x="hour:O", y="value:Q")
+        )
+        label = (
+            alt.Chart(peak_df)
+            .mark_text(dy=-10, color=P["muted"], font="JetBrains Mono", fontSize=10)
+            .encode(x="hour:O", y="value:Q", text="label:N")
+        )
+        with col:
+            st.altair_chart(finalize(line + rule + dot + label, 170), width="stretch")
+            st.caption(
+                f"**{c['labelTh']}** · {c['count']} กล้อง · เฉลี่ย {c['meanVehicles']:.1f} คัน/ภาพ"
+            )
     st.caption(
         "ค่าซิลูเอตสูงสุด 0.28 ที่ 2 กลุ่ม และ 0.20 ที่ 3 กลุ่ม รูปแบบจึงต่อเนื่องมากกว่าแยกขาด "
         "แต่การแบ่ง 3 กลุ่มยังแยกพีคเย็นแรงออกจากพีคเย็นอ่อนได้ชัด"
@@ -789,9 +807,13 @@ def page_camera():
     ticker()
     st.title("รายละเอียดรายกล้อง")
     cams = sorted(DASH["cameras"], key=lambda c: c["nameTh"])
+    ids = [c["id"] for c in cams]
+    q = st.query_params.get("camera")
+    default = int(q) if q and q.isdigit() and int(q) in CAM_BY_ID else ids[0]
     cid = st.selectbox(
         "เลือกกล้อง",
-        options=[c["id"] for c in cams],
+        options=ids,
+        index=ids.index(default),
         format_func=lambda i: f"{CAM_BY_ID[i]['nameTh']} · #{i}",
     )
     cam = CAM_BY_ID[cid]
@@ -812,18 +834,31 @@ def page_camera():
     left, right = st.columns([2, 1])
     with left:
         section("หนึ่งสัปดาห์ของกล้องนี้")
-        line = (
+        days = [th_date(d) for d in HOURS["dates"]]
+        df["วัน"] = df["day"].map(lambda d: days[d])
+        cells = (
             alt.Chart(df)
-            .mark_line(strokeWidth=1.8, color=P["accent"])
+            .mark_rect(cornerRadius=1)
             .encode(
-                x=alt.X("hour:O", axis=alt.Axis(values=[6, 9, 12, 15, 18, 20], title=None, labelAngle=0, labelOverlap=False)),
-                y=alt.Y("vehicles:Q", axis=alt.Axis(title="คัน/ภาพ")),
-                color=alt.Color("วัน:N", legend=alt.Legend(title=None)),
+                x=alt.X(
+                    "hour:O",
+                    axis=alt.Axis(values=[6, 9, 12, 15, 18], title=None, labelAngle=0, labelOverlap=False),
+                ),
+                y=alt.Y(
+                    "วัน:N",
+                    sort=days,
+                    axis=alt.Axis(title=None, labelOverlap=False, labelAngle=0),
+                ),
+                color=alt.Color(
+                    "vehicles:Q",
+                    scale=alt.Scale(range=["#0B1220", P["accent"]]),
+                    legend=alt.Legend(title="คัน/ภาพ", gradientLength=90),
+                ),
                 tooltip=["วัน", "hour", alt.Tooltip("vehicles:Q", format=".2f")],
             )
             .properties(height=260)
         )
-        st.altair_chart(finalize(line, 260), width="stretch")
+        st.altair_chart(finalize(cells, 260), width="stretch")
     with right:
         section("โปรไฟล์รายชั่วโมง")
         hourly = df.groupby("hour", as_index=False)["vehicles"].mean()
@@ -905,7 +940,7 @@ def page_about():
     ]:
         st.markdown(f"- [{label}]({repo}/blob/main/{path})")
 
-    st.caption("สร้างด้วย Streamlit · ข้อมูลเวลาไทย (ICT) · ผลนับจากโมเดล ยังไม่ผ่านการตรวจทานโดยมนุษย์ทั้งหมด")
+    st.caption("สร้างด้วย Streamlit · ข้อมูลเวลาไทย (ICT)")
 
 
 # --------------------------------------------------------------------------

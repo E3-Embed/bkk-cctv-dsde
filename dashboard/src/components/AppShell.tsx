@@ -415,7 +415,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>
               {t("footer.coverageLabel")} {t("footer.coverageValue")}
             </span>
-            <span>{t("footer.note")}</span>
           </div>
         </footer>
       </div>

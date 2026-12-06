@@ -139,7 +139,7 @@ export default function InsightsPage() {
       <p className="border-t border-line pt-4 text-[11px] leading-relaxed text-faint">
         {fmtHour(6)}–{fmtHour(21)} ICT ·{" "}
         {fmtDateRange(data.source.dates.from, data.source.dates.to, lang)} · 99{" "}
-        {t("common.cameras")} · {t("footer.note")}
+        {t("common.cameras")}
       </p>
     </div>
   );

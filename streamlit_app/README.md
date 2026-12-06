@@ -38,5 +38,5 @@ npm run data
 
 - 99 cameras, 60,204 counted frames from 60,704
 - 25–31 Aug 2026, 06:00–21:00 ICT; 21:00 excluded from hourly charts
-- Counts are YOLO26s predictions; human review is incomplete
+- Counts are YOLO26s predictions
 - Camera 1815 excluded; camera names are truncated upstream

@@ -87,6 +87,6 @@ QA against both themes at 1440 / 1024 / 768 / 390 / 320 is recorded in
 ## Notes
 
 - Source images are not in git, so the dashboard does not show camera thumbnails.
-- Counts are model predictions (YOLO26s fine-tuned); human review is not complete.
+- Counts are model predictions (YOLO26s fine-tuned).
 - Times are Thai local time (ICT). 21:00 is excluded from hourly charts because only one frame per camera exists in that hour.
 - Map tiles load from Esri; the rest of the dashboard works offline.
