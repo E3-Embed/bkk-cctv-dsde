@@ -41,8 +41,8 @@ export function Tour({
     const el = document.querySelector<HTMLElement>(`[data-tour="${steps[i]}"]`);
     targetRef.current = el;
     if (!el) {
-      const skip = window.setTimeout(() => setI((v) => v + 1), 0);
-      return () => window.clearTimeout(skip);
+      setI((v) => v + 1);
+      return;
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });

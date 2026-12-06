@@ -47,8 +47,8 @@ function CompareInner() {
   const camA = byId.get(a) ?? byId.get(fallbackA)!;
   const camB = byId.get(b) ?? byId.get(fallbackA)!;
 
-  const seriesA = useMemo(() => hours.hoursByCamera[String(camA.id)] ?? [], [camA.id]);
-  const seriesB = useMemo(() => hours.hoursByCamera[String(camB.id)] ?? [], [camB.id]);
+  const seriesA = hours.hoursByCamera[String(camA.id)] ?? [];
+  const seriesB = hours.hoursByCamera[String(camB.id)] ?? [];
   const peakA = useMemo(() => peakOf(seriesA), [seriesA]);
   const peakB = useMemo(() => peakOf(seriesB), [seriesB]);
 
