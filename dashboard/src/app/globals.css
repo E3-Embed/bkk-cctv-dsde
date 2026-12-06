@@ -25,6 +25,9 @@
   --color-barsoft: #98a0a8;
   --color-bargreen: #7c848c;
   --color-weekend: #c9ccd1;
+  --color-cluster-1: #0077d4;
+  --color-cluster-2: #b07a3c;
+  --color-cluster-3: #2e7d52;
 
   --font-sans: var(--font-inter), var(--font-anuphan), "Noto Sans Thai", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -57,6 +60,9 @@
   --color-barsoft: #8a9099;
   --color-bargreen: #5f666f;
   --color-weekend: #3f4348;
+  --color-cluster-1: #4ea1ff;
+  --color-cluster-2: #e0a85e;
+  --color-cluster-3: #63c98e;
   color-scheme: dark;
 }
 

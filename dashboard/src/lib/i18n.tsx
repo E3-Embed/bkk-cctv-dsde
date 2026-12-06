@@ -228,7 +228,7 @@ const th: Record<string, string> = {
   "cluster.kicker": "ข้อค้นพบที่ 4",
   "cluster.title": "รูปแบบรายวันแบ่งได้สามกลุ่ม",
   "cluster.desc":
-    "ค่าซิลูเอตสูงสุด 0.28 ที่ 2 กลุ่ม และ 0.20 ที่ 3 กลุ่ม รูปแบบจึงต่อเนื่องมากกว่าแยกขาด แต่การแบ่ง 3 กลุ่มยังแยกพีคเย็นแรงออกจากพีคเย็นอ่อนได้ชัด",
+    "ค่าซิลูเอตสูงสุด 0.28 ที่ 2 กลุ่ม และ 0.20 ที่ 3 กลุ่ม รูปแบบจึงต่อเนื่องมากกว่าแยกขาด แต่การแบ่ง 3 กลุ่มยังแยกพีคเย็นสูงออกจากพีคเย็นต่ำได้ชัด",
   "cluster.chartTitle": "โปรไฟล์รายชั่วโมง",
   "cluster.profileUnit": "เท่าของค่าเฉลี่ยกล้อง",
   "cluster.members": "กล้อง",
@@ -545,7 +545,7 @@ const en: Record<string, string> = {
   "cluster.kicker": "Finding 4",
   "cluster.title": "Daily patterns fall into three groups",
   "cluster.desc":
-    "Peak silhouette is 0.28 with two clusters and 0.20 with three. The pattern is a continuum rather than clean groups, yet three clusters still separate the strong evening peak from the mild one.",
+    "Peak silhouette is 0.28 with two clusters and 0.20 with three. The pattern is a continuum rather than clean groups, yet three clusters still separate the high evening peak from the low one.",
   "cluster.chartTitle": "Hourly profiles",
   "cluster.profileUnit": "× camera mean",
   "cluster.members": "cameras",

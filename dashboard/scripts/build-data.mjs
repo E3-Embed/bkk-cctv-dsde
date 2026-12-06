@@ -96,8 +96,8 @@ function englishName(info) {
 
 const clusterNames = {
   1: { th: "พีคเช้า", en: "Morning peak" },
-  2: { th: "เย็นชัด", en: "Strong evening peak" },
-  3: { th: "เย็นอ่อน", en: "Mild evening peak" },
+  2: { th: "พีคเย็นสูง", en: "High evening peak" },
+  3: { th: "พีคเย็นต่ำ", en: "Low evening peak" },
 };
 
 const cameras = [...clusterById.keys()]

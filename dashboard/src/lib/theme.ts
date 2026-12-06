@@ -25,9 +25,9 @@ export const C = {
  * The accent marks the dominant or significant series; everything else is steel.
  */
 export const CLUSTER_COLORS: Record<number, string> = {
-  1: C.amber,
-  2: C.steel1,
-  3: C.steel2,
+  1: "var(--color-cluster-1)",
+  2: "var(--color-cluster-2)",
+  3: "var(--color-cluster-3)",
 };
 
 export const VEHICLE_COLORS = {
