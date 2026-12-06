@@ -26,6 +26,10 @@ export interface Camera {
   schools: number | null;
   hospitals: number | null;
   lanes: number | null;
+  traffyAll: number | null;
+  traffyTraffic: number | null;
+  pmRho: number | null;
+  pmHours: number;
 }
 
 export interface HourPoint {
@@ -146,6 +150,35 @@ export interface DashboardData {
   rain: { rows: RainRow[]; median: number };
   lag: LagRow[];
   clusters: Cluster[];
+  external: ExternalData;
+}
+
+export interface ExternalHourPoint {
+  hour: number;
+  vehicles: number | null;
+  pm25: number | null;
+  precipitation: number | null;
+  cameras: number;
+}
+
+export interface ExternalData {
+  hourly: ExternalHourPoint[];
+  rho: {
+    median: number;
+    positive: number;
+    cameras: number;
+    minHours: number;
+    min: number;
+    max: number;
+    bins: { from: number; to: number; count: number }[];
+  };
+  traffy: {
+    medianAll: number;
+    medianTraffic: number;
+    totalAll: number;
+    totalTraffic: number;
+  };
+  pm25Range: number[];
 }
 
 export type CameraSeries = [
@@ -158,4 +191,6 @@ export type CameraSeries = [
   vehicles: number | null,
   counted: number,
   images: number,
+  pm25: number | null,
+  precipitation: number | null,
 ];

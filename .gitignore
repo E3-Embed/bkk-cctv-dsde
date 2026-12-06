@@ -14,6 +14,7 @@ data/external/image_external.csv
 # ---------------------------------------------------------------------------------------
 *.png
 !docs/figures/*.png
+!docs/figures/slides/*.png
 
 # ---------------------------------------------------------------------------------------
 # Build products: `make data` rebuilds these in ~30 s, offline, byte-identically

@@ -71,3 +71,9 @@ export function clusterLabel(
 ): string {
   return lang === "th" ? cluster.labelTh : cluster.labelEn;
 }
+
+/** Correlation with sign, two decimals; values that round to zero show as 0.00. */
+export function fmtRho(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return "–";
+  return Math.abs(value) < 0.005 ? "0.00" : fmtSigned(value, 2);
+}

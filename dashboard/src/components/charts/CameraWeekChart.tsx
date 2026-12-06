@@ -21,6 +21,7 @@ interface Slot {
   day: number;
   hour: number;
   vehicles: number | null;
+  pm25: number | null;
   counted: number;
 }
 
@@ -44,6 +45,7 @@ export function CameraWeekChart({
         day,
         hour,
         vehicles: row ? row[6] : null,
+        pm25: row ? row[9] : null,
         counted: row ? row[7] : 0,
       });
       i++;
@@ -60,7 +62,8 @@ export function CameraWeekChart({
       <TipShell
         title={`${fmtDayShort(dates[s.day], lang)} · ${fmtHour(s.hour)}`}
         rows={[
-          { label: t("common.vehiclesPerImage"), value: fmtTip(s.vehicles, 2) },
+          { label: t("common.vehiclesPerImage"), value: fmtTip(s.vehicles, 2), color: C.amber },
+          { label: t("ext.pmUnit"), value: fmtTip(s.pm25, 1), color: C.steel2 },
           { label: t("common.counted"), value: String(s.counted) },
         ]}
       />
@@ -68,9 +71,10 @@ export function CameraWeekChart({
   }
 
   return (
-    <div role="img" aria-label={t("camera.weekTitle")} className="h-[268px] w-full">
+    <div role="img" aria-label={t("camera.weekTitle")}>
+    <div className="h-[268px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={slots} margin={{ top: 10, right: 10, left: -18, bottom: 0 }}>
+        <LineChart data={slots} margin={{ top: 10, right: -6, left: -18, bottom: 0 }}>
           <CartesianGrid stroke={C.line} strokeDasharray="2 4" vertical={false} />
           <XAxis
             dataKey="i"
@@ -82,12 +86,32 @@ export function CameraWeekChart({
             tickMargin={8}
             {...axisProps}
           />
-          <YAxis tick={{ ...axisTick, fontSize: 11 }} width={44} {...axisProps} />
+          <YAxis yAxisId="v" tick={{ ...axisTick, fontSize: 11 }} width={44} {...axisProps} />
+          <YAxis
+            yAxisId="pm"
+            orientation="right"
+            tick={{ ...axisTick, fontSize: 11 }}
+            width={40}
+            {...axisProps}
+          />
           <Tooltip content={(props) => <SlotTip {...props} />} cursor={{ stroke: C.lineStrong }} />
           {ticks.slice(1).map((tick) => (
-            <ReferenceLine key={tick} x={tick} stroke={C.line} strokeDasharray="2 4" />
+            <ReferenceLine key={tick} yAxisId="v" x={tick} stroke={C.line} strokeDasharray="2 4" />
           ))}
           <Line
+            yAxisId="pm"
+            type="monotone"
+            dataKey="pm25"
+            stroke={C.steel2}
+            strokeWidth={1.25}
+            strokeDasharray="4 3"
+            dot={false}
+            activeDot={{ r: 3, fill: C.steel2, stroke: C.canvas }}
+            connectNulls={false}
+            {...anim}
+          />
+          <Line
+            yAxisId="v"
             type="monotone"
             dataKey="vehicles"
             stroke={C.amber}
@@ -99,6 +123,17 @@ export function CameraWeekChart({
           />
         </LineChart>
       </ResponsiveContainer>
+    </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
+        <span className="flex items-center gap-1.5">
+          <span className="h-[2px] w-3" style={{ background: C.amber }} />
+          {t("common.vehiclesPerImage")} ({t("ext.axisLeft")})
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-0 w-3 border-t border-dashed" style={{ borderColor: C.steel2 }} />
+          {t("ext.pmUnit")} ({t("ext.axisRight")})
+        </span>
+      </div>
     </div>
   );
 }
