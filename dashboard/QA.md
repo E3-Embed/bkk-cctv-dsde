@@ -257,3 +257,14 @@ Note: Chrome full-page captures can blank Recharts SVGs while the enlarged captu
 | 124 | Completeness: styled 404 (bilingual), app error boundary with retry, favicon on the new palette, map loading skeleton, Open Graph metadata | PASS |
 | 125 | `npm run lint` + `npm run build` pass (107 routes) | PASS |
 | 126 | Sweep: 5 pages × 1440/390/320 (obsidian) + daylight spot checks — 0 overflow, 0 console errors | PASS |
+
+## Round 14 — 6 Dec 2026 (command palette, theme reveal, equal-height rows)
+
+| # | Item | Result |
+|---|---|---|
+| 127 | Command palette: ⌘K/Ctrl+K (sidebar + mobile buttons), page and camera search by name/id, ↑↓/Enter/Esc, scroll lock, glass panel | PASS |
+| 128 | Theme toggle animates a circular reveal from the click point (View Transitions API); instant fallback; disabled under reduced motion | PASS |
+| 129 | Overview daily/top-camera panels stretch to one height (454px both at 1440); weekday/weekend averages pinned to the bottom | PASS |
+| 130 | Top-camera cluster column no longer truncates — labels wrap, 110px column | PASS |
+| 131 | Mobile header search button present, no overflow at 390 | PASS |
+| 132 | `npm run lint` + `npm run build` pass (107 routes) | PASS |

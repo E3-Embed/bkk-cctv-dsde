@@ -140,6 +140,8 @@ One system, quiet by default, answers the pointer. Reduced motion is respected g
 | Route enter | content settles 0.28s / 6px on navigation (keyed by pathname) |
 | Nav indicator | champagne dot, shared-layout spring 420/34 |
 | Sidebar collapse | 232px ⇄ 66px rail, 220ms, state persisted (`bkk-sidebar`), no layout flash |
+| Command palette | ⌘K / Ctrl+K, glass panel, page + camera search, ↑↓/Enter/Esc, body scroll locked |
+| Theme reveal | View Transitions circular clip from the toggle (420ms), instant fallback, off under reduced motion |
 | Panel spotlight | cursor-following champagne wash (7%), border lifts to hairline-strong, 250ms (`.spot`) |
 | Heatmap crosshair | hovered cell stays full strength, strip dims to 62% (`.strip .cell`) |
 | Map selection | champagne pulse ring on the selected camera (1.9s, reduced-motion off) |

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { useI18n } from "@/lib/i18n";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CommandPalette } from "@/components/CommandPalette";
 import dashboard from "@/data/dashboard.json";
 import type { DashboardData } from "@/lib/types";
 import { fmt } from "@/lib/format";
@@ -175,6 +176,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.dispatchEvent(new Event("sidebar-change"));
   };
 
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -217,7 +231,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="sb-divider mx-6 hairline" />
 
-        <nav className="mt-5 flex flex-col gap-0.5 px-4" aria-label="Main">
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          aria-label={t("cmd.open")}
+          title={t("cmd.open")}
+          className={`mt-4 flex min-h-[36px] cursor-pointer items-center gap-2.5 rounded-[6px] border border-line px-3 text-[12px] text-muted transition-colors hover:border-line-strong hover:text-ink ${
+            collapsed ? "mx-auto w-[36px] justify-center px-0" : "mx-4"
+          }`}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden
+            className="shrink-0"
+          >
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="m13.5 13.5 3 3" />
+          </svg>
+          <span className="sb-hide flex-1 text-left">{t("cmd.open")}</span>
+          <kbd className="sb-hide num rounded-[4px] border border-line px-1 py-0.5 text-[10px] text-faint">
+            ⌘K
+          </kbd>
+        </button>
+
+        <nav className="mt-4 flex flex-col gap-0.5 px-4" aria-label="Main">
           {items.map((it) => {
             const active = isActive(it.href);
             return (
@@ -272,6 +315,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label={t("cmd.open")}
+              title={t("cmd.open")}
+              className="glass-control inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] text-muted transition-colors hover:text-ink active:translate-y-[1px]"
+            >
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+                <circle cx="9" cy="9" r="5.5" />
+                <path d="m13.5 13.5 3 3" />
+              </svg>
+            </button>
             <ThemeToggle compact />
             <LanguageToggle compact />
           </div>
@@ -328,6 +383,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
       </div>
+      {paletteOpen ? (
+        <CommandPalette open onClose={() => setPaletteOpen(false)} />
+      ) : null}
     </div>
   );
 }

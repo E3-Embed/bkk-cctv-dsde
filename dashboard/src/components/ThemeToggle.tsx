@@ -40,15 +40,34 @@ function MoonIcon() {
 }
 
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { t } = useI18n();
   const dark = theme === "obsidian";
   const label = dark ? t("theme.toLight") : t("theme.toDark");
+  const next = dark ? "daylight" : "obsidian";
+
+  const apply = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    if (!doc.startViewTransition || reduce) {
+      setTheme(next);
+      return;
+    }
+    const x = e.clientX;
+    const y = e.clientY;
+    document.documentElement.style.setProperty("--vt-x", `${x}px`);
+    document.documentElement.style.setProperty("--vt-y", `${y}px`);
+    doc.startViewTransition(() => {
+      setTheme(next);
+    });
+  };
 
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={apply}
       aria-label={label}
       title={label}
       className={`tap-44 glass-control inline-flex cursor-pointer items-center justify-center rounded-[8px] text-muted transition-all duration-150 hover:text-ink active:translate-y-[1px] max-lg:min-h-[44px] max-lg:min-w-[44px] ${

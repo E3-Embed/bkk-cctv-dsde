@@ -23,7 +23,7 @@ export function TopCameras({
 
   return (
     <div>
-      <div className="grid grid-cols-[28px_1fr_64px] sm:grid-cols-[28px_1fr_92px_86px] gap-2 pb-2 text-[11px] text-faint">
+      <div className="grid grid-cols-[28px_1fr_64px] sm:grid-cols-[28px_1fr_110px_78px] gap-2 pb-2 text-[11px] text-faint">
         <span />
         <span>{t("common.camera")}</span>
         <span className="hidden sm:block">{t("common.cluster")}</span>
@@ -36,7 +36,7 @@ export function TopCameras({
             <Link
               key={c.id}
               href={`/camera/${c.id}`}
-              className="group grid grid-cols-[28px_1fr_64px] sm:grid-cols-[28px_1fr_92px_86px] items-center gap-2 border-b border-line/70 py-2.5 transition-colors hover:bg-panel2/60"
+              className="group grid grid-cols-[28px_1fr_64px] sm:grid-cols-[28px_1fr_110px_78px] items-center gap-2 border-b border-line/70 py-2.5 transition-colors hover:bg-panel2/60"
             >
               <span className="num text-[11px] text-faint">{String(i + 1).padStart(2, "0")}</span>
               <span className="min-w-0">
@@ -49,7 +49,7 @@ export function TopCameras({
                 {cluster ? (
                   <>
                     <ClusterDot cluster={cluster.id} size={7} />
-                    <span className="truncate text-[11px] text-muted">
+                    <span className="text-[11px] leading-tight text-muted">
                       {lang === "th" ? cluster.labelTh : cluster.labelEn}
                     </span>
                   </>

@@ -28,6 +28,11 @@ applied before paint). Map markers show a hover tooltip, and `/` focuses the map
 search. Peak/quiet hours are called out under the hourly chart, and the app ships a
 styled 404 and error boundary.
 
+A command palette (⌘K / Ctrl+K, or the search button in the sidebar and mobile header)
+searches pages and all 99 cameras by name or id. Theme changes animate with a circular
+reveal from the toggle (View Transitions API, falls back to an instant switch and is
+skipped under reduced motion).
+
 ## Run
 
 ```powershell

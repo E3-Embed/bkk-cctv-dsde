@@ -84,8 +84,8 @@ export default function OverviewPage() {
       </section>
 
       {/* Daily rhythm + top cameras */}
-      <section className="grid gap-4 lg:grid-cols-12 lg:items-start">
-        <Panel className="p-5 sm:p-6 lg:col-span-5">
+      <section className="grid gap-4 lg:grid-cols-12">
+        <Panel className="flex flex-col p-5 sm:p-6 lg:col-span-5">
           <SectionHead
             title={t("overview.dailyTitle")}
             desc={t("overview.dailyDesc")}
@@ -105,7 +105,7 @@ export default function OverviewPage() {
           <div className="mt-4">
             <DailyBars data={daily} />
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-4 border-t border-line pt-3">
+          <div className="mt-auto grid grid-cols-2 gap-4 border-t border-line pt-3">
             <div>
               <div className="text-[11px] text-faint">{t("overview.weekdayAvg")}</div>
               <div className="num mt-0.5 text-[18px] leading-none text-ink">
@@ -122,7 +122,7 @@ export default function OverviewPage() {
             </div>
           </div>
         </Panel>
-        <Panel className="p-5 sm:p-6 lg:col-span-7">
+        <Panel className="flex flex-col p-5 sm:p-6 lg:col-span-7">
           <SectionHead
             title={t("overview.topTitle")}
             desc={t("overview.topDesc")}
@@ -132,7 +132,7 @@ export default function OverviewPage() {
               </Link>
             }
           />
-          <div className="mt-3">
+          <div className="mt-3 flex-1">
             <TopCameras cameras={data.cameras} clusters={data.clusters} />
           </div>
         </Panel>
