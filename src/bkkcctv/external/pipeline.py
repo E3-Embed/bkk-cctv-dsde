@@ -87,7 +87,9 @@ def run(cfg: Config, log=print) -> dict[str, pd.DataFrame]:
         df.to_csv(cfg.out_dir / f"{name}.csv", index=False, encoding="utf-8")
     if img is not None:
         linked = images.link(img, joined.drop(columns=["n_images", "n_blank"]))
-        linked.to_csv(cfg.out_dir / "image_external.csv.gz", index=False, encoding="utf-8")
+        # mtime=0: gzip ไม่ฝังเวลา ไฟล์ที่ commit จึงไม่เปลี่ยนเมื่อรันซ้ำแล้วเนื้อหาเท่าเดิม
+        linked.to_csv(cfg.out_dir / "image_external.csv.gz", index=False, encoding="utf-8",
+                      compression={"method": "gzip", "compresslevel": 9, "mtime": 0})
         log(f"image_external: {len(linked):,} rows x {linked.shape[1]} cols")
         tables["image_external"] = linked
     return tables

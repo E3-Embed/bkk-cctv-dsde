@@ -24,10 +24,60 @@
 
 ## 2. วิธีรัน (workflow)
 
+### คำสั่งเดียวตั้งแต่ข้อมูลภายนอกถึง dashboard: `make pipeline`
+
+```bash
+pip install -r requirements-pipeline.txt   # requirements.txt + nbclient + ipykernel
+python scripts/run_pipeline.py     # หรือ: make pipeline
+```
+
+`run_pipeline.py` รัน 7 ขั้นตามลำดับ บันทึก log ที่ `data/interim/pipeline/<run>.log` และหยุดทันทีที่ขั้นใดล้ม
+ไม่ยิง API ใหม่ (ข้อมูลภายนอกสร้างจาก cache ใน `data/raw/external/`) และไม่ต้องมีภาพต้นฉบับ
+
+```mermaid
+flowchart LR
+    subgraph S1["1 external (offline)"]
+        RAW["data/raw/external/<br/>cache JSON 5 แหล่ง"] --> EXT["data/external/<br/>camera_hour_external.csv<br/>image_external.csv.gz"]
+    end
+    subgraph S2["2–3 gold + figures"]
+        Q["image_quality.csv.gz<br/>ป้ายคุณภาพที่ตรึงไว้"] --> GOLD
+        CV["yolo26s_finetuned_gpu/<br/>ผลนับรถ"] --> GOLD
+        EXT --> GOLD["images / camera_hour / cameras<br/>.parquet"]
+        GOLD --> FIG["docs/figures/*.png"]
+    end
+    subgraph S3["4 data science"]
+        GOLD --> NB["traffic_data_science.ipynb<br/>(nbclient)"] --> TA["data/processed/<br/>traffic_analysis/*.csv"]
+    end
+    subgraph S4["5 dashboard"]
+        CV --> DD["npm run data<br/>build-data.mjs"]
+        EXT --> DD
+        TA --> DD
+        DD --> JSON["dashboard/src/data/*.json"]
+    end
+    JSON --> T["6 pytest"] --> D["7 drift check<br/>เทียบเนื้อหากับ commit"]
+```
+
+| ขั้น | ทำอะไร | ผลลัพธ์ |
+|---|---|---|
+| 1 external | `fetch_external.py --offline` | `data/external/*.csv`, `image_external.csv.gz` |
+| 2 tables | `build_dataset.py` | ตาราง gold 3 ตาราง + `camera_hour_coverage.csv` |
+| 3 figures | `plot_data_quality.py` | `docs/figures/*.png` |
+| 4 notebook | รันโน้ตบุ๊ก Data Science ด้วย nbclient | ผลทุกไฟล์ใน `data/interim/traffic_analysis/<run>/` และคัดลอก CSV ที่ตัวเลขเปลี่ยนไป `data/processed/traffic_analysis/` |
+| 5 dashboard | `npm run data` ใน `dashboard/` (ข้ามถ้าไม่มี Node.js หรือไม่มีโฟลเดอร์ dashboard) | `dashboard/src/data/*.json` |
+| 6 tests | `pytest -q` | — |
+| 7 drift | เทียบไฟล์ที่ track ไว้กับ commit ตามเนื้อหา | ล้มถ้าตัวเลขเปลี่ยน (ยอมรับด้วย `--allow-changes`) |
+
+ขั้น drift ทำให้ `git status` สะอาดหลังรัน: ไฟล์ที่ตัวเลขเท่าเดิมแต่ไบต์ต่าง เช่น parquet ที่ฝังเวอร์ชัน pandas
+หรือ CSV ที่ต่างกันแค่หลักสุดท้ายของ float จากต่างเครื่อง (rtol 1e-9) จะถูกคืนเป็นไฟล์ที่ commit ไว้
+ส่วนกราฟจากโน้ตบุ๊กคัดลอกไป `docs/figures/traffic_*.png` เฉพาะเมื่อใช้ `--publish-figures`
+ข้ามบางขั้นได้ด้วย `--skip dashboard tests`
+
+### เฉพาะตาราง gold: `make data`
+
 ```bash
 pip install -r requirements.txt
 python scripts/build_all.py        # หรือ: make data
-python -m pytest -q                # 46 tests
+python -m pytest -q
 ```
 
 `build_all.py` ใช้ป้ายคุณภาพที่ commit ไว้ รัน 2 ขั้นตามลำดับ และหยุดทันทีถ้าขั้นใดพัง:
