@@ -875,6 +875,7 @@ def page_camera():
             .properties(height=260)
         )
         st.altair_chart(finalize(cells, 260), width="stretch")
+        st.caption("แต่ละแถว = หนึ่งวัน · สีเข้มขึ้น = ชั่วโมงนั้นเห็นรถเฉลี่ยมากขึ้น")
     with right:
         section("โปรไฟล์รายชั่วโมง")
         hourly = df.groupby("hour", as_index=False)["vehicles"].mean()
@@ -888,6 +889,7 @@ def page_camera():
             .properties(height=260)
         )
         st.altair_chart(finalize(area, 260), width="stretch")
+        st.caption("เฉลี่ยทุกวันของกล้องนี้ — ชั่วโมงไหนสูงคือช่วงที่รถมาก")
 
     left, right = st.columns(2)
     with left:
@@ -898,7 +900,10 @@ def page_camera():
             a, b = st.columns(2)
             a.metric("ผลต่าง", f"{cam['rainEffect']:+.1f} คัน/ภาพ", f"{cam['rainPct']:+.1f}%")
             b.metric("ผ่านเกณฑ์หรือไม่", "ผ่าน" if cam.get("rainSignificant") else "ไม่ผ่าน")
-            st.caption(f"ช่วงฝน {cam['rainWet']:.2f} · ช่วงแห้ง {cam['rainDry']:.2f} คัน/ภาพ")
+            st.caption(
+                f"ช่วงฝน {cam['rainWet']:.2f} · ช่วงแห้ง {cam['rainDry']:.2f} คัน/ภาพ · "
+                "ค่าบวก = ช่วงฝนเห็นรถมากกว่าช่วงแห้ง"
+            )
     with right:
         section("สภาพแวดล้อมรอบกล้อง (300 ม.)")
         p1, p2, p3, p4 = st.columns(4)
@@ -906,6 +911,7 @@ def page_camera():
         p2.metric("ป้ายรถเมล์", cam.get("busStops") or 0)
         p3.metric("โรงเรียน", cam.get("schools") or 0)
         p4.metric("โรงพยาบาล", cam.get("hospitals") or 0)
+        st.caption("นับสถานที่สำคัญภายในรัศมี 300 เมตรรอบกล้อง")
 
 
 def page_about():
