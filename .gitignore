@@ -39,3 +39,6 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 .imglist.tsv
+
+# ไฟล์ zip สำหรับส่งงาน (scripts/package_submission.sh)
+dist/

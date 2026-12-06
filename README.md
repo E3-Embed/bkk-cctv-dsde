@@ -5,6 +5,17 @@
 
 ส่งงาน: **อาทิตย์ 6 ธ.ค. 2026** (วิดีโอ 15 นาทีบน YouTube, slides PDF, source code)
 
+## ลิงก์ส่งงาน
+
+| รายการ | ลิงก์ |
+|---|---|
+| วิดีโอนำเสนอ (YouTube) | _TODO: ใส่ลิงก์_ |
+| Google Drive (source code + slides PDF, anyone with the link) | _TODO: ใส่ลิงก์_ |
+| BI Dashboard | _TODO: ใส่ URL_ (รันในเครื่องได้ตาม [dashboard/README.md](dashboard/README.md)) |
+
+ไฟล์ zip ของ source code สำหรับอัปโหลด Drive สร้างด้วย `bash scripts/package_submission.sh`
+ผลอยู่ที่ `dist/bkk-cctv-dsde-source.zip` (เฉพาะไฟล์ที่ commit ไว้ ไม่มีภาพ CCTV, `node_modules` และ `.next`)
+
 ## ส่วนประกอบของโปรเจกต์
 
 | ส่วน | สถานะ | รายละเอียด |
@@ -182,7 +193,7 @@ config, metrics, ผลรายภาพ และ checksums สำหรับ
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-ตรวจล่าสุดผ่าน **63 tests** ครอบคลุม external data, ETL, quality freeze, coverage policy, ROI editor, pipeline, annotation และ evaluation
+ตรวจล่าสุด (6 ธ.ค. 2026) ผ่าน **79 tests** ข้าม 1–2 (test ที่ต้องใช้ torch และ test ที่ต้องมี `images.parquet` จาก `make data`) ครอบคลุม external data, ETL, quality freeze, coverage policy, ROI editor, pipeline, annotation และ evaluation
 GUI tests จะเปิดหน้าต่างชั่วครู่เพื่อทดสอบการวาดและแก้ไข
 
 ```text
