@@ -1,0 +1,4 @@
+﻿comparison,statistic,rho,permutation_p
+traffic reports by daily-pattern group,between-group SS,,0.27534493101379726
+traffic reports vs mean vehicles,Spearman,0.24882466240275716,0.013197360527894421
+traffic reports vs vehicles per ROI area,Spearman,0.15215452103734367,0.130373925214957
