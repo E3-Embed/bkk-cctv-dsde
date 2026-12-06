@@ -92,18 +92,18 @@ python -m venv .venv
 
 ## BI Dashboard
 
-[dashboard/](dashboard/) เป็นเว็บ Next.js ที่อ่านตาราง gold และผลวิเคราะห์ใน repo โดยตรง
-มี 5 หน้า: ภาพรวมสัปดาห์, แผนที่ 99 กล้อง, รายละเอียดรายกล้อง, 4 ข้อค้นพบ และที่มาข้อมูล
-รองรับภาษาไทย/อังกฤษ
+[streamlit_app/](streamlit_app/) คือ BI Dashboard (Streamlit) ที่อ่านตาราง gold และผลวิเคราะห์
+ใน repo โดยตรง มี 6 หน้า: ภาพรวมสัปดาห์, แผนที่ 99 กล้อง, เทียบสองกล้อง,
+รายละเอียดรายกล้อง, 4 ข้อค้นพบ และที่มาข้อมูล — ภาษาไทยทั้งหมด
 
 ```powershell
-cd dashboard
-npm install
-npm run data
-npm run dev
+pip install -r requirements-streamlit.txt
+streamlit run streamlit_app/app.py
 ```
 
-เปิด <http://localhost:3000> · รายละเอียดเพิ่มเติมที่ [dashboard/README.md](dashboard/README.md)
+เปิด <http://localhost:8501> · รายละเอียดเพิ่มเติมที่ [streamlit_app/README.md](streamlit_app/README.md)
+
+หมายเหตุ: มีเวอร์ชันเว็บ Next.js เพิ่มเติมที่ [dashboard/](dashboard/) (ทางเลือก ไม่ใช้ในการส่ง)
 
 ## Computer Vision pipeline v1
 
