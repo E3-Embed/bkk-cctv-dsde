@@ -45,12 +45,14 @@ export function CityHourlyChart({ data }: { data: HourPoint[] }) {
   const areaTop = theme === "obsidian" ? 0.3 : 0.42;
   const areaBottom = theme === "obsidian" ? 0.03 : 0.05;
   const anim = useChartAnimation();
-  const rows = data.filter((d) => d.hour <= 20);
+  const rows = data.filter((d) => d.hour <= 20 && d.vehicles != null);
+  if (!rows.length) return <div className="h-[360px]" />;
   const peak = rows.reduce((a, b) => ((b.vehicles ?? 0) > (a.vehicles ?? 0) ? b : a));
+  const ticks = rows.length > 8 ? rows.filter((r) => r.hour % 3 === 0 || r.hour === 20).map((r) => r.hour) : rows.map((r) => r.hour);
 
   return (
     <div role="img" aria-label={t("overview.hourlyTitle")}>
-      <div className="h-[300px] w-full">
+      <div className="h-[360px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={rows} margin={{ top: 28, right: 12, left: -14, bottom: 0 }}>
             <defs>
@@ -62,14 +64,14 @@ export function CityHourlyChart({ data }: { data: HourPoint[] }) {
             <CartesianGrid stroke={C.line} strokeDasharray="2 4" vertical={false} />
             <XAxis
               dataKey="hour"
-              ticks={[6, 9, 12, 15, 18, 20]}
+              ticks={ticks}
               tickFormatter={(h) => String(h).padStart(2, "0")}
-              tick={{ ...axisTick, fontSize: 11 }}
+              tick={{ ...axisTick, fontSize: 12 }}
               tickMargin={8}
               {...axisProps}
             />
             <YAxis
-              tick={{ ...axisTick, fontSize: 11 }}
+              tick={{ ...axisTick, fontSize: 12 }}
               tickMargin={6}
               width={44}
               {...axisProps}
@@ -82,14 +84,14 @@ export function CityHourlyChart({ data }: { data: HourPoint[] }) {
               type="monotone"
               dataKey="vehicles"
               stroke={C.amber}
-              strokeWidth={2}
+              strokeWidth={3}
               fill="url(#grad-total)"
               {...anim}
             />
             <ReferenceDot
               x={peak.hour}
               y={peak.vehicles ?? 0}
-              r={4}
+              r={5}
               fill={C.amber}
               stroke={C.panel}
               strokeWidth={2}
@@ -97,7 +99,7 @@ export function CityHourlyChart({ data }: { data: HourPoint[] }) {
                 value: `${String(peak.hour).padStart(2, "0")}:00 · ${fmtTip(peak.vehicles, 1)}`,
                 position: "top",
                 fill: C.ink,
-                fontSize: 11,
+                fontSize: 13,
                 fontFamily: "var(--font-mono)",
               }}
             />

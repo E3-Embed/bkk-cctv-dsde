@@ -42,7 +42,7 @@ export function DailyBars({ data }: { data: Day[] }) {
   const maxV = Math.max(...data.map((d) => d.vehicles));
 
   return (
-    <div role="img" aria-label={t("overview.dailyTitle")} className="h-[228px] w-full">
+    <div role="img" aria-label={t("overview.dailyTitle")} className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 22, right: 4, left: -22, bottom: 0 }} barCategoryGap="26%">
           <CartesianGrid stroke={C.line} strokeDasharray="2 4" vertical={false} />
