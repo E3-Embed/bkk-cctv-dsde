@@ -6,7 +6,7 @@
 
 *Turning 60,000+ Bangkok traffic-camera frames into vehicle counts, tested insights and an interactive BI dashboard.*
 
-![Python](https://img.shields.io/badge/Python-pandas%20·%20numpy-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-pandas%20%C2%B7%20numpy-3776AB?logo=python&logoColor=white)
 ![YOLO](https://img.shields.io/badge/YOLO26s-fine--tuned-111111)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-88%20passed-2ea44f)
