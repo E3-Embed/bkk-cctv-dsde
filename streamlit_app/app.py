@@ -426,15 +426,16 @@ def page_overview():
 
     section("ความหนาแน่นรายวัน–ชั่วโมง")
     st.altair_chart(heatmap_chart(), width="stretch")
-    st.caption("ช่องละ 1 ชั่วโมง–กล้อง เฉลี่ยจากทุกกล้อง · ไม่แสดง 21:00 น. เพราะมีเพียง 1 เฟรมต่อกล้อง")
+    st.caption("แต่ละช่อง = 1 ชั่วโมงของวันนั้น · สีเข้มขึ้น = กล้องเห็นรถเฉลี่ยมากขึ้น · ไม่นับ 21:00 เพราะมีภาพเดียว")
 
     left, right = st.columns([2, 1])
     with left:
         section("จังหวะการจราจรในหนึ่งวัน")
         st.altair_chart(hourly_chart(), width="stretch")
         st.caption(
-            f"สูงสุด {t['peakHour']['hour']:02d}:00 · {t['peakHour']['vehicles']:.1f} คัน/ภาพ · "
-            f"ต่ำสุด {t['quietHour']['hour']:02d}:00 · {t['quietHour']['vehicles']:.1f} คัน/ภาพ"
+            f"เส้นคือจำนวนรถเฉลี่ยต่อภาพในแต่ละชั่วโมง · สูงสุด {t['peakHour']['hour']:02d}:00 "
+            f"({t['peakHour']['vehicles']:.1f} คัน/ภาพ) ช่วงเย็นเลิกงาน · "
+            f"ต่ำสุด {t['quietHour']['hour']:02d}:00 ({t['quietHour']['vehicles']:.1f})"
         )
     with right:
         section("ส่วนผสมของรถ")
@@ -449,6 +450,7 @@ def page_overview():
                 f"</div>",
                 unsafe_allow_html=True,
             )
+        st.caption("รถยนต์ครองสัดส่วนมากที่สุด · ที่เหลือคือรถบัสและรถบรรทุกที่พบไม่มาก")
 
     left, right = st.columns([5, 7])
     with left:
@@ -459,8 +461,10 @@ def page_overview():
         a, b = st.columns(2)
         a.metric("เฉลี่ยวันธรรมดา", f"{sum(wd) / len(wd):.1f} คัน/ภาพ")
         b.metric("เฉลี่ยสุดสัปดาห์", f"{sum(we) / len(we):.1f} คัน/ภาพ")
+        st.caption("แท่งสูง = วันนั้นเห็นรถเฉลี่ยมาก · เสาร์–อาทิตย์เบากว่าวันธรรมดาชัด")
     with right:
         section("กล้องที่เห็นรถมากที่สุด")
+        st.caption("5 อันดับกล้องที่เห็นรถเฉลี่ยต่อภาพสูงสุด · ดูรายละเอียดได้ที่หน้า รายละเอียดกล้อง")
         top_table()
 
     st.markdown(
@@ -558,6 +562,7 @@ def page_map():
         f"<div style='font-size:11px;color:{P['faint']}'>ขนาดวงกลม = รถเฉลี่ยต่อภาพ · {legend} · แผนที่ CARTO</div>",
         unsafe_allow_html=True,
     )
+    st.caption("วงกลมใหญ่ = กล้องเห็นรถมาก · สีบอกกลุ่มรูปแบบรายวัน · กดปุ่มกลุ่มด้านบนเพื่อกรอง")
 
     section(f"รายชื่อกล้อง ({len(visible)})")
     st.dataframe(
@@ -634,6 +639,10 @@ def page_compare():
         .properties(height=300)
     )
     st.altair_chart(finalize(line, 300), width="stretch")
+    st.caption(
+        "เส้น A กับ B คือจำนวนรถเฉลี่ยต่อภาพของสองกล้องในแต่ละชั่วโมง · "
+        "เส้นที่สูงกว่าคือช่วงนั้นเห็นรถมากกว่า"
+    )
 
     section("สรุปรายกล้อง")
     m1, m2 = st.columns(2)
@@ -693,7 +702,7 @@ def page_insights():
     st.altair_chart(finalize(line, 260), width="stretch")
     st.caption(
         f"กล้อง A #{tp['a']} · กล้อง B #{tp['b']} · ระยะแกว่ง {tp['swing']} · p={tp['p']} — "
-        "ช่วงเช้า B สูงกว่า ช่วงเย็น A สูงกว่า"
+        "อ่านง่าย ๆ: ช่วงเช้ารถไปทาง B มากกว่า พอช่วงเย็นกลับกัน"
     )
 
     # 02 Rain
@@ -727,6 +736,7 @@ def page_insights():
     st.altair_chart(finalize(chart, 330), width="stretch")
     sig_row = next((r for r in DASH["rain"]["rows"] if r["significant"]), None)
     st.caption(
+        "อ่านง่าย ๆ: แท่งไปทางซ้าย = ฝนทำให้รถน้อยลง · แท่งสีฟ้า = จุดที่ผ่านการทดสอบทางสถิติ\n"
         f"ค่ากลางทั้งชุด {DASH['rain']['median']:.2f} · "
         + (
             f"ผ่านเกณฑ์แบบคิดรวมทุกกล้อง: #{sig_row['id']} {sig_row['name']} "
@@ -760,8 +770,9 @@ def page_insights():
     st.altair_chart(finalize(bars + labels, 220), width="stretch")
     top = DASH["lag"][0]
     st.caption(
-        f"สูงสุด r={top['r']:.3f} ที่เวลาหน่วง {top['lag']} นาที · #{top['upstream']} → #{top['downstream']} — "
-        "ทั้ง 5 คู่พีคที่เวลาหน่วง 0 หรือติดลบ จึงยังไม่ยืนยันการไหลตามทิศทางรถ"
+        "อ่านง่าย ๆ: แท่งยาว = สองจุดสัมพันธ์กันแรง · "
+        f"สูงสุด r={top['r']:.3f} ที่เวลาหน่วง {top['lag']} นาที (#{top['upstream']} → #{top['downstream']}) — "
+        "ทั้ง 5 คู่พีคที่ 0 หรือติดลบ จึงยังไม่เห็นรถไหลจากต้นทางไปปลายทางชัด"
     )
 
     # 04 Clusters
@@ -803,9 +814,8 @@ def page_insights():
                 f"**{c['labelTh']}** · {c['count']} กล้อง · เฉลี่ย {c['meanVehicles']:.1f} คัน/ภาพ"
             )
     st.caption(
-        "ค่าซิลูเอตสูงสุด 0.28 ที่ 2 กลุ่ม และ 0.20 ที่ 3 กลุ่ม รูปแบบจึงต่อเนื่องมากกว่าแยกขาด "
-        "แต่การแบ่ง 3 กลุ่มยังแยกพีคเย็นแรง (ขึ้นชัน ~1.4 เท่าของค่าฐาน) ออกจากพีคเย็นอ่อน "
-        "(แบนกว่า ~1.2 เท่า) ได้ชัด"
+        "อ่านง่าย ๆ: แต่ละเส้นคือรูปร่างการจราจรรายวันของหนึ่งกลุ่ม · ค่ามากกว่า 1 = ช่วงนั้นเห็นรถ"
+        "มากกว่าค่าเฉลี่ยของกล้องตัวเอง · สามกลุ่มต่างกันที่ความชันของพีคเย็น"
     )
 
 
