@@ -253,6 +253,30 @@ for (const hour of HOURS) {
   }
 }
 
+// ตาราง วัน×ชั่วโมง พร้อมแยกประเภทรถ ใช้กับตัวกรองในหน้าภาพรวม
+// n = จำนวนกล้อง-ชั่วโมง ใช้ถ่วงน้ำหนักให้ค่าเฉลี่ยตรงกับ hourly/daily · images = ภาพที่นับรถได้
+const dayHour = [];
+for (const date of dates) {
+  for (const hour of HOURS) {
+    const rows = cameraHours.filter(
+      (r) => r.time.startsWith(date) && Number(r.time.slice(11, 13)) === hour,
+    );
+    const ok = rows.filter((r) => num(r.mean_n_vehicle) != null);
+    if (!ok.length) continue;
+    dayHour.push({
+      d: dateIndex.get(date),
+      h: hour,
+      n: ok.length,
+      v: round(mean(ok.map((r) => num(r.mean_n_vehicle))), 4),
+      car: round(mean(ok.map((r) => num(r.mean_n_car))), 4),
+      motorcycle: round(mean(ok.map((r) => num(r.mean_n_motorcycle))), 4),
+      bus: round(mean(ok.map((r) => num(r.mean_n_bus))), 4),
+      truck: round(mean(ok.map((r) => num(r.mean_n_truck))), 4),
+      images: rows.reduce((a, r) => a + Number(r.n_counted), 0),
+    });
+  }
+}
+
 const coveredViews = [...hourCount.values()].reduce((a, b) => a + b, 0);
 const totalCounted = cameras.reduce((a, c) => a + c.counted, 0);
 const totalFrames = cameras.reduce((a, c) => a + c.images, 0);
@@ -489,6 +513,7 @@ const dashboard = {
   hourly,
   daily,
   heatmap,
+  dayHour,
   vehicleMix,
   coverageStatus,
   tidalPairs,

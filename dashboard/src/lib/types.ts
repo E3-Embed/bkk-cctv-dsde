@@ -144,6 +144,17 @@ export interface DashboardData {
     counted: number;
   }[];
   heatmap: number[][];
+  dayHour: {
+    d: number;
+    h: number;
+    n: number;
+    v: number;
+    car: number;
+    motorcycle: number;
+    bus: number;
+    truck: number;
+    images: number;
+  }[];
   vehicleMix: { key: string; value: number; share: number }[];
   coverageStatus: Record<string, number>;
   tidalPairs: TidalPair[];
