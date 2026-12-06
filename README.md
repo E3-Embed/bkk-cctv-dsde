@@ -13,7 +13,7 @@
 | Computer Vision | มีผลรันพร้อมวิเคราะห์ | YOLO26s fine-tuned บนภาพต้นฉบับจาก 99 กล้อง |
 | 1. Data Engineering | เสร็จ | [docs/data_engineering.md](docs/data_engineering.md) — ทำความสะอาด ตรวจคุณภาพภาพ ตาราง gold (images / camera_hour / cameras) นโยบายความครบของข้อมูล และ workflow คำสั่งเดียว (`make data`) |
 | 2. Data Science | เสร็จ | [โน้ตบุ๊กวิเคราะห์](notebooks/traffic_data_science.ipynb) — ความไม่สมดุลระหว่างทิศทาง ฝน เวลาหน่วงบนรัชดาฯ และรูปแบบรายวัน |
-| 3. BI Dashboard | ยังไม่เสร็จ | แสดงผลตามกล้อง พื้นที่ และเวลา |
+| 3. BI Dashboard | เสร็จ | [dashboard/](dashboard/) — ภาพรวม แผนที่ 99 กล้อง รายละเอียดรายกล้อง และ 4 ข้อค้นพบ |
 | 4. Insights | เสร็จ | [ข้อค้นพบ 4 ข้อ](reports/traffic_insights.md) พร้อมตัวเลข ข้อเสนอแนะ และข้อจำกัด |
 
 ## ข้อมูล
@@ -89,6 +89,21 @@ python -m venv .venv
 
 งานเฉพาะข้อมูลภายนอกใช้ `requirements.txt` ได้ ส่วน GUI ต้องมี Tkinter
 บน macOS/Linux เปลี่ยน `.\.venv\Scripts\python.exe` เป็น `.venv/bin/python`
+
+## BI Dashboard
+
+[dashboard/](dashboard/) เป็นเว็บ Next.js ที่อ่านตาราง gold และผลวิเคราะห์ใน repo โดยตรง
+มี 5 หน้า: ภาพรวมสัปดาห์, แผนที่ 99 กล้อง, รายละเอียดรายกล้อง, 4 ข้อค้นพบ และที่มาข้อมูล
+รองรับภาษาไทย/อังกฤษ
+
+```powershell
+cd dashboard
+npm install
+npm run data
+npm run dev
+```
+
+เปิด <http://localhost:3000> · รายละเอียดเพิ่มเติมที่ [dashboard/README.md](dashboard/README.md)
 
 ## Computer Vision pipeline v1
 

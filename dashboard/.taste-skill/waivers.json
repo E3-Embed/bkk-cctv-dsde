@@ -1,0 +1,27 @@
+[
+  {
+    "check": "hero-screen",
+    "target": "main#main-content",
+    "reason": "Operate dashboard: the first screen intentionally shows the KPI band and coverage strip; there is no marketing hero to fill 100svh."
+  },
+  {
+    "check": "section-height",
+    "target": "main#main-content",
+    "reason": "Data-dense Operate surface: sections are sized by their charts and tables, not fixed to 1x/2x viewport heights."
+  },
+  {
+    "check": "one-section",
+    "target": "main#main-content",
+    "reason": "Overview is a scrolling dashboard; several data bands share one screen by design so the reader can compare them."
+  },
+  {
+    "check": "container",
+    "target": "page",
+    "reason": "App shell with a fixed 232px sidebar; content is centered in max-w-1440 with symmetric padding inside the shell, so viewport margins are unequal by design."
+  },
+  {
+    "check": "cta",
+    "target": "main#main-content",
+    "reason": "Analytics dashboard has no transactional CTA; navigation links, filters and camera selections are the actions."
+  }
+]

@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:3000",
+ "root": null,
+ "kind": "software",
+ "category": "urban traffic CCTV analytics dashboard",
+ "primary": "review camera traffic",
+ "rounds": 3,
+ "start": "2026-12-06T06:29:14.968Z",
+ "by": "gate.mjs --start"
+}
