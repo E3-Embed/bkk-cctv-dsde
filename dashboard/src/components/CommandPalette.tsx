@@ -35,6 +35,7 @@ export function CommandPalette({
       [
         { href: "/", key: "nav.overview" },
         { href: "/map", key: "nav.map" },
+        { href: "/compare", key: "nav.compare" },
         { href: "/insights", key: "nav.insights" },
         { href: "/about", key: "nav.about" },
       ].map((p) => ({

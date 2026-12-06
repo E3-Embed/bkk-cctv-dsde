@@ -9,12 +9,14 @@ import type { Lang } from "@/lib/types";
 export function Panel({
   className = "",
   children,
+  ...props
 }: {
   className?: string;
   children: ReactNode;
-}) {
+} & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      {...props}
       className={`panel spot ${className}`}
       onMouseMove={(event) => {
         const el = event.currentTarget;

@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
+import { Tour } from "@/components/Tour";
 import dashboard from "@/data/dashboard.json";
 import type { DashboardData } from "@/lib/types";
 import { fmt } from "@/lib/format";
@@ -53,6 +54,12 @@ const icons = {
       <path d="M3 16V9M8 16V4M13 16v-5M18 16V7" />
     </>
   ),
+  compare: (
+    <>
+      <path d="M5 3v14M15 3v14" />
+      <path d="M2 13h6M12 7h6" />
+    </>
+  ),
   about: (
     <>
       <circle cx="10" cy="10" r="7.5" />
@@ -83,6 +90,7 @@ function NavIcon({ name }: { name: keyof typeof icons }) {
 const items = [
   { href: "/", key: "nav.overview", icon: "overview", meta: null },
   { href: "/map", key: "nav.map", icon: "map", meta: "99" },
+  { href: "/compare", key: "nav.compare", icon: "compare", meta: null },
   { href: "/insights", key: "nav.insights", icon: "insights", meta: "4" },
   { href: "/about", key: "nav.about", icon: "about", meta: null },
 ] as const;
@@ -177,6 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -258,6 +267,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <kbd className="sb-hide num rounded-[4px] border border-line px-1 py-0.5 text-[10px] text-faint">
             ⌘K
           </kbd>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTourOpen(true)}
+          aria-label={t("tour.start")}
+          title={t("tour.start")}
+          className={`mt-2 flex min-h-[36px] cursor-pointer items-center gap-2.5 rounded-[6px] border border-line px-3 text-[12px] text-muted transition-colors hover:border-line-strong hover:text-ink ${
+            collapsed ? "mx-auto w-[36px] justify-center px-0" : "mx-4"
+          }`}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+            className="shrink-0"
+          >
+            <circle cx="10" cy="10" r="7.5" />
+            <path d="M8.5 7.2 13 10l-4.5 2.8Z" fill="currentColor" stroke="none" />
+          </svg>
+          <span className="sb-hide flex-1 text-left">{t("tour.start")}</span>
         </button>
 
         <nav className="mt-4 flex flex-col gap-0.5 px-4" aria-label="Main">
@@ -386,6 +422,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {paletteOpen ? (
         <CommandPalette open onClose={() => setPaletteOpen(false)} />
       ) : null}
+      {tourOpen ? <Tour pathname={pathname} onClose={() => setTourOpen(false)} /> : null}
     </div>
   );
 }
