@@ -182,7 +182,7 @@ purpose-built detector against the live site.
 | 83 | Gate structural FAILs remaining (hero-screen, section-height, one-section, container/.wrap, row-lines, cta) are marketing-page rules, waived/documented — not applicable to an Operate dashboard | WAIVED |
 | 84 | Intended, not slop: Inter as single primary face (copied deliberately), 01–04 finding numbers (required sequence), mono only for data | N/A |
 
-`.taste-skill/waivers.json` records 5 waivers with reasons.
+The gate output and its 5 waivers were tool files, not part of the app, and are no longer kept in the repo.
 
 ## Round 9 — 6 Dec 2026 (simplification pass: cut data, glanceable charts)
 
