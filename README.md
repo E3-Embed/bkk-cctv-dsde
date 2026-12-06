@@ -139,48 +139,18 @@ flowchart LR
 | Data science | 4 questions tested with permutation tests; the number of groups chosen with silhouette | [notebook](notebooks/traffic_data_science.ipynb) |
 | BI dashboard | 5 pages; a script checks the numbers on screen against pandas | [dashboard/README.md](dashboard/README.md) |
 
-## Data engineering, step by step
+## Counting inside the road region (ROI)
 
-These are the slides from our presentation, made from the real code, data and frames in this repo.
-
-**1. One cached HTTP client feeds five source modules.** Each scraper writes to the same per-frame table, keyed by `image_path`.
-
-<img src="docs/figures/slides/de/01_scraper_wiring.jpg" alt="Scraper wiring: cctv_info.csv to cameras.py, five source modules, pipeline.py to camera_hour_external.csv">
-
-**2. Every request is cached and retried,** so the whole pipeline reruns offline and gives identical results.
-
-<img src="docs/figures/slides/de/02_cached_client.jpg" alt="CachedClient code: cache first, offline mode, polite retries with exponential backoff">
-
-**3. The five sources we scraped**
+Vehicles are counted only inside a hand-drawn road region for each camera. A box counts when the midpoint of its bottom edge is inside the ROI.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/figures/slides/de/src_open_meteo.jpg" alt="Open-Meteo historical forecast API"><br><sub>Open-Meteo: hourly rain, temperature, humidity and wind</sub></td>
-    <td width="33%"><img src="docs/figures/slides/de/src_air_quality.jpg" alt="Open-Meteo air quality API"><br><sub>Air quality: PM2.5, PM10, CO, NO₂ and US AQI</sub></td>
-    <td width="33%"><img src="docs/figures/slides/de/src_overpass.jpg" alt="OpenStreetMap Overpass turbo"><br><sub>OpenStreetMap: roads, lanes and POIs within 300 m</sub></td>
-  </tr>
-  <tr>
-    <td width="33%"><img src="docs/figures/slides/de/src_sunrise_sunset.jpg" alt="Sunrise-Sunset API"><br><sub>Sunrise-Sunset: day and night label for every frame</sub></td>
-    <td width="33%"><img src="docs/figures/slides/de/src_traffy.jpg" alt="Traffy Fondue"><br><sub>Traffy Fondue: 1,127 citizen reports within 500 m</sub></td>
-    <td width="33%"></td>
+    <td width="50%"><img src="docs/figures/slides/roi_136.jpg" alt="Camera 136 near Big C Lat Phrao, daytime, ROI with 4 vehicles counted"><br><sub>#136 near Big C Lat Phrao · day · 4 counted (3 cars, 1 motorcycle)</sub></td>
+    <td width="50%"><img src="docs/figures/slides/roi_395.jpg" alt="Camera 395 Sao Chingcha, night, ROI with 7 vehicles counted"><br><sub>#395 Sao Chingcha · night · 7 counted (4 cars, 3 motorcycles)</sub></td>
   </tr>
 </table>
 
-**4. The result is one row per frame, 61,319 rows × 58 columns,** ready to join with the vehicle counts.
-
-<img src="docs/figures/slides/de/03_external_rows.jpg" alt="Rows of image_external.csv for camera 395, wettest frames and dry frames">
-
-**5. Data engineering flags bad data instead of deleting rows.**
-
-<img src="docs/figures/slides/de/05_qc_rules.jpg" alt="QC rules table: blank frames, corrupted frames, near-duplicates, operating window, coverage, missing values">
-
-**6. Vehicles are counted only inside each camera's road region (ROI).**
-
-<img src="docs/figures/slides/de/06_roi_counting.jpg" alt="ROI counting on real frames from camera 136 and camera 395">
-
-**7. Everything connects end to end,** and `make pipeline` reruns it with 88 automated tests.
-
-<img src="docs/figures/slides/de/04_architecture.jpg" alt="End-to-end architecture from CCTV frames and 5 public APIs to data engineering, data science, BI dashboard and insights">
+<sub>Yellow = ROI · blue = car · green = motorcycle · grey = outside the ROI, not counted</sub>
 
 ## Getting started
 
