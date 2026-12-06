@@ -70,6 +70,7 @@
 | Q2 ฝน | [rain_camera_effect.csv](data/processed/traffic_analysis/rain_camera_effect.csv) | หนึ่งแถวต่อกล้อง พร้อมค่าเฉลี่ยฝน–แห้ง ผลต่าง ช่วง leave-one-day-out และ p-value จากการสลับป้าย (`p_camera`, `p_family`) |
 | Q3 รัชดาฯ | [ratchada_lag_peaks.csv](data/processed/traffic_analysis/ratchada_lag_peaks.csv) | หนึ่งแถวต่อคู่กล้อง พร้อมค่าสหสัมพันธ์สูงสุดและที่ lag ศูนย์ |
 | Q4 รูปแบบรายวัน | [cluster_profiles.csv](data/processed/traffic_analysis/cluster_profiles.csv) · [cluster_members.csv](data/processed/traffic_analysis/cluster_members.csv) | โปรไฟล์รายชั่วโมงของแต่ละกลุ่ม และคีย์ `camera_id` สำหรับเชื่อมกล้องกับกลุ่ม |
+| ข้อมูลเสริม Traffy | [traffy_cluster_summary.csv](data/processed/traffic_analysis/traffy_cluster_summary.csv) · [traffy_tests.csv](data/processed/traffic_analysis/traffy_tests.csv) | เรื่องร้องเรียนหมวดจราจรในรัศมี 500 ม. แยกตามกลุ่มรูปแบบรายวัน · ผลทดสอบระหว่างกลุ่มและ Spearman กับจำนวนรถ |
 
 ตัวอย่างสำหรับ PowerShell บน Windows รันจากโฟลเดอร์ repo:
 

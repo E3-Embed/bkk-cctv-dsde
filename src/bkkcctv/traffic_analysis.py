@@ -314,3 +314,34 @@ def cluster(
     poi = members.groupby("cluster")[POI_COLUMNS].agg(["count", "mean"])
     poi.columns = ["_".join(column) for column in poi.columns]
     return members, centers, poi.reset_index()
+
+
+def group_difference_test(
+    values: pd.Series, groups: pd.Series, n_permutations: int = 5000, seed: int = 42
+) -> float:
+    """Permutation p-value for differences in group means (between-group sum of squares)."""
+    valid = values.notna() & groups.notna()
+    v = values[valid].to_numpy(float)
+    g = groups[valid].to_numpy()
+    center = v.mean()
+
+    def statistic(labels):
+        return sum((labels == k).sum() * (v[labels == k].mean() - center) ** 2 for k in np.unique(labels))
+
+    observed = statistic(g)
+    rng = np.random.default_rng(seed)
+    exceed = sum(statistic(rng.permutation(g)) >= observed - 1e-12 for _ in range(n_permutations))
+    return (exceed + 1) / (n_permutations + 1)
+
+
+def spearman_permutation(
+    x: pd.Series, y: pd.Series, n_permutations: int = 5000, seed: int = 42
+) -> tuple[float, float]:
+    """Spearman rho and a two-sided permutation p-value from shuffling ``y`` across units."""
+    valid = x.notna() & y.notna()
+    rx = x[valid].rank().to_numpy(float)
+    ry = y[valid].rank().to_numpy(float)
+    rho = float(np.corrcoef(rx, ry)[0, 1])
+    rng = np.random.default_rng(seed)
+    exceed = sum(abs(np.corrcoef(rx, rng.permutation(ry))[0, 1]) >= abs(rho) - 1e-12 for _ in range(n_permutations))
+    return rho, (exceed + 1) / (n_permutations + 1)

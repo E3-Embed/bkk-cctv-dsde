@@ -137,3 +137,21 @@ def test_silhouette_is_high_for_separated_groups():
     values = np.array([[0, 0], [0, 0.1], [5, 5], [5, 5.1]])
     assert traffic_analysis.silhouette(values, np.array([0, 0, 1, 1])) > 0.9
     assert traffic_analysis.silhouette(values, np.array([0, 1, 0, 1])) < 0
+
+
+def test_group_difference_test_separates_shifted_groups_only():
+    groups = pd.Series([1] * 10 + [2] * 10)
+    shifted = pd.Series(list(range(10)) + [v + 100 for v in range(10)], dtype=float)
+    assert traffic_analysis.group_difference_test(shifted, groups, n_permutations=500) < 0.01
+    same = pd.Series(list(range(10)) * 2, dtype=float)
+    assert traffic_analysis.group_difference_test(same, groups, n_permutations=500) > 0.5
+
+
+def test_spearman_permutation_matches_rank_correlation_and_ignores_missing():
+    x = pd.Series([1, 2, 3, 4, 5, 6, 7, 8, np.nan], dtype=float)
+    y = pd.Series([2, 4, 6, 8, 10, 12, 14, 16, 0], dtype=float)
+    rho, p = traffic_analysis.spearman_permutation(x, y, n_permutations=500)
+    assert rho == pytest.approx(1.0)
+    assert p < 0.01
+    rho_scrambled, _ = traffic_analysis.spearman_permutation(x, y.iloc[[0, 7, 1, 6, 2, 5, 3, 4, 8]].reset_index(drop=True))
+    assert rho_scrambled == pytest.approx(x.corr(y.iloc[[0, 7, 1, 6, 2, 5, 3, 4, 8]].reset_index(drop=True), method="spearman"))
