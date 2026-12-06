@@ -41,6 +41,7 @@ export default async function CameraPage({
       series={hours.hoursByCamera[String(camera.id)] ?? []}
       dates={hours.dates}
       cluster={data.clusters.find((c) => c.id === camera.cluster) ?? null}
+      external={data.external}
     />
   );
 }

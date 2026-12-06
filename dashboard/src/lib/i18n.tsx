@@ -137,7 +137,7 @@ const th: Record<string, string> = {
   "camera.direction": "ทิศทาง",
   "camera.coords": "พิกัด",
   "camera.weekTitle": "หนึ่งสัปดาห์ของกล้องนี้",
-  "camera.weekDesc": "ค่าเฉลี่ยรถต่อภาพรายชั่วโมง",
+  "camera.weekDesc": "ค่าเฉลี่ยรถต่อภาพรายชั่วโมง เทียบกับ PM2.5 ของพื้นที่",
   "camera.partialHour": "ไม่แสดง 21:00 น. เพราะมีเพียง 1 เฟรมต่อกล้อง",
   "camera.hourTitle": "โปรไฟล์รายชั่วโมง",
   "camera.hourDesc": "เฉลี่ยทุกวัน แยกตามประเภทรถ",
@@ -164,6 +164,42 @@ const th: Record<string, string> = {
   "camera.hoursNote": "จาก 105 ชั่วโมง",
   "camera.weekTotal": "รวมทั้งสัปดาห์",
 
+  "ext.pmUnit": "PM2.5 (µg/m³)",
+  "ext.axisLeft": "แกนซ้าย",
+  "ext.axisRight": "แกนขวา",
+  "ext.caveat":
+    "PM2.5 เป็นค่ากริดจากโมเดล Open-Meteo ไม่ใช่เซ็นเซอร์ริมถนน ความสัมพันธ์เป็นเชิงพรรณนา เทียบภายในกล้องเดียวกัน",
+  "ext.traffyCaveat":
+    "Traffy Fondue นับเรื่องร้องเรียนในรัศมี 500 ม. ทั้งสัปดาห์ หมวดจราจรจัดจากคำในข้อความ จึงเป็นค่าประมาณ",
+  "ext.panelTitle": "PM2.5 และเรื่องร้องเรียน",
+  "ext.panelDesc": "ข้อมูลภายนอกที่ join กับกล้องนี้ด้วยรหัสกล้องและชั่วโมง",
+  "ext.traffyLabel": "Traffy 500 ม.",
+  "ext.traffyValue": "เรื่อง (จราจร {n})",
+  "ext.rhoLabel": "ρ รถ กับ PM2.5",
+  "ext.rhoNote": "Spearman จาก {n} ชั่วโมงที่มีทั้งสองค่า",
+  "ext.rhoNone": "ข้อมูลไม่พอ (ต้องมีอย่างน้อย {n} ชั่วโมง)",
+  "ext.traffyMedian": "ค่ากลางทุกกล้อง {all} เรื่อง (จราจร {traffic})",
+  "ext.sectionTag": "ข้อมูลเสริม",
+  "ext.sectionTitle": "จราจรกับ PM2.5 และเรื่องร้องเรียน",
+  "ext.sectionDesc":
+    "รวมข้อมูลภายนอก 2 แหล่งเข้ากับผลนับรถรายกล้อง×ชั่วโมง: PM2.5 จาก Open-Meteo Air Quality และเรื่องร้องเรียนจาก Traffy Fondue ในรัศมี 500 ม.",
+  "ext.findingFlat":
+    "ค่ากลางของ ρ ระหว่างรถกับ PM2.5 ภายในกล้องคือ {median} และเป็นบวกใน {pos} จาก {n} กล้อง จึงยังไม่พบความสัมพันธ์ที่สม่ำเสมอในสัปดาห์นี้",
+  "ext.findingTrend":
+    "ค่ากลางของ ρ ระหว่างรถกับ PM2.5 ภายในกล้องคือ {median} และเป็นบวกใน {pos} จาก {n} กล้อง",
+  "ext.cityTitle": "โปรไฟล์รายชั่วโมงระดับเมือง",
+  "ext.cityDesc": "ค่าเฉลี่ยทุกกล้องในแต่ละชั่วโมงของวัน ตลอดสัปดาห์",
+  "ext.rhoTitle": "การกระจายของ ρ รายกล้อง",
+  "ext.rhoDesc": "Spearman ρ ระหว่างรถต่อภาพกับ PM2.5 รายชั่วโมงในกล้องเดียวกัน",
+  "ext.rhoAxis": "เฉพาะกล้องที่มีอย่างน้อย {n} ชั่วโมง",
+  "ext.traffyTitle": "เรื่องร้องเรียนด้านจราจรรอบกล้อง",
+  "ext.traffyDesc": "5 กล้องที่มีเรื่องหมวดจราจรในรัศมี 500 ม. มากที่สุด",
+  "ext.statRho": "ค่ากลาง ρ",
+  "ext.statPositive": "กล้องที่ ρ > 0",
+  "ext.statTraffy": "Traffy ต่อกล้อง (ค่ากลาง)",
+  "ext.pmRange": "PM2.5 ทั้งสัปดาห์อยู่ระหว่าง {lo}–{hi} µg/m³",
+  "ext.reports": "เรื่อง",
+  "ext.traffic": "จราจร",
   "insights.title": "สี่ข้อค้นพบจากข้อมูลหนึ่งสัปดาห์",
   "insights.lede":
     "อ่านจาก 60,047 ภาพที่ผ่านการตรวจคุณภาพ ครอบคลุม 99 กล้อง และ 10,100 จาก 11,200 ชั่วโมง–กล้อง เกณฑ์ขั้นต่ำคือ 3 ภาพที่นับได้ต่อชั่วโมง",
@@ -261,7 +297,7 @@ const th: Record<string, string> = {
     "แดชบอร์ดนี้สร้างจากตารางข้อมูล gold และผลวิเคราะห์ในคลังโค้ด E3-Embed/bkk-cctv-dsde โดยไม่แก้ไขข้อมูลต้นทาง",
   "about.data": "ข้อมูล",
   "about.dataDesc":
-    "60,704 เฟรมจากกล้องวงจรปิด กทม. 99 จุด วันที่ 25–31 ส.ค. 2026 เวลา 06:00–21:00 น. ผลนับจากโมเดล YOLO26s ที่ปรับจูนบน GPU ที่ระดับความมั่นใจ 0.25 สำหรับจักรยานยนต์ และ 0.10 สำหรับรถยนต์ รถบัส รถบรรทุก",
+    "60,704 เฟรมจากกล้องวงจรปิด กทม. 99 จุด วันที่ 25–31 ส.ค. 2026 เวลา 06:00–21:00 น. ผลนับจากโมเดล YOLO26s ที่ปรับจูนบน GPU ที่ระดับความมั่นใจ 0.25 สำหรับจักรยานยนต์ และ 0.10 สำหรับรถยนต์ รถบัส รถบรรทุก ข้อมูลภายนอกที่ join ต่อกล้อง×ชั่วโมง: PM2.5 และฝนจาก Open-Meteo, เรื่องร้องเรียนจาก Traffy Fondue",
   "about.method": "การประมวลผล",
   "about.methodDesc":
     "นับกรอบที่จุดกึ่งกลางขอบล่างอยู่ในหรือบนขอบพื้นที่นับของแต่ละกล้อง ภาพที่พื้นที่นับไม่ตรงหรือภาพเสียถูกกันออก กล้อง 1815 ไม่มีผลนับ",
@@ -440,7 +476,7 @@ const en: Record<string, string> = {
   "camera.direction": "Direction",
   "camera.coords": "Coordinates",
   "camera.weekTitle": "One week at this camera",
-  "camera.weekDesc": "Mean vehicles per image, hour by hour",
+  "camera.weekDesc": "Mean vehicles per image, hour by hour, against area PM2.5",
   "camera.partialHour": "21:00 omitted (one frame per camera)",
   "camera.hourTitle": "Hourly profile",
   "camera.hourDesc": "Averaged across all days, by vehicle type",
@@ -467,6 +503,42 @@ const en: Record<string, string> = {
   "camera.hoursNote": "of 105 hours",
   "camera.weekTotal": "Week total",
 
+  "ext.pmUnit": "PM2.5 (µg/m³)",
+  "ext.axisLeft": "left axis",
+  "ext.axisRight": "right axis",
+  "ext.caveat":
+    "PM2.5 is a gridded Open-Meteo model value, not a roadside sensor. The relationship is descriptive and compared within the same camera.",
+  "ext.traffyCaveat":
+    "Traffy Fondue counts citizen reports within 500 m over the whole week. The traffic category is assigned from keywords in the report text, so it is approximate.",
+  "ext.panelTitle": "PM2.5 and complaints",
+  "ext.panelDesc": "External data joined to this camera by camera id and hour",
+  "ext.traffyLabel": "Traffy within 500 m",
+  "ext.traffyValue": "reports ({n} traffic)",
+  "ext.rhoLabel": "ρ vehicles vs PM2.5",
+  "ext.rhoNote": "Spearman over {n} hours with both values",
+  "ext.rhoNone": "Not enough data (needs at least {n} hours)",
+  "ext.traffyMedian": "Median across cameras: {all} reports ({traffic} traffic)",
+  "ext.sectionTag": "Supplementary",
+  "ext.sectionTitle": "Traffic, PM2.5 and complaints",
+  "ext.sectionDesc":
+    "Two external sources joined to the camera-hour vehicle counts: PM2.5 from Open-Meteo Air Quality and citizen reports from Traffy Fondue within 500 m.",
+  "ext.findingFlat":
+    "The median within-camera ρ between vehicles and PM2.5 is {median}, positive at {pos} of {n} cameras, so no consistent relationship shows up this week.",
+  "ext.findingTrend":
+    "The median within-camera ρ between vehicles and PM2.5 is {median}, positive at {pos} of {n} cameras.",
+  "ext.cityTitle": "City-wide hour-of-day profile",
+  "ext.cityDesc": "Mean across all cameras for each hour of the day, whole week",
+  "ext.rhoTitle": "Per-camera ρ distribution",
+  "ext.rhoDesc": "Spearman ρ between vehicles per frame and hourly PM2.5 within each camera",
+  "ext.rhoAxis": "cameras with at least {n} hours",
+  "ext.traffyTitle": "Traffic complaints around cameras",
+  "ext.traffyDesc": "The 5 cameras with the most traffic reports within 500 m",
+  "ext.statRho": "Median ρ",
+  "ext.statPositive": "Cameras with ρ > 0",
+  "ext.statTraffy": "Traffy per camera (median)",
+  "ext.pmRange": "PM2.5 ranged {lo}–{hi} µg/m³ over the week",
+  "ext.reports": "reports",
+  "ext.traffic": "traffic",
   "insights.title": "Four findings from one week",
   "insights.lede":
     "Read from 60,047 quality-checked images across 99 cameras, covering 10,100 of 11,200 camera-hours. A camera-hour enters the data when at least 3 images were counted in that hour.",
@@ -565,7 +637,7 @@ const en: Record<string, string> = {
     "This dashboard is built from the gold tables and analysis outputs in the E3-Embed/bkk-cctv-dsde repository; the source data is unchanged.",
   "about.data": "Data",
   "about.dataDesc":
-    "60,704 frames from 99 BMA CCTV cameras, 25–31 August 2026, 06:00–21:00. Counts come from a GPU fine-tuned YOLO26s at confidence 0.25 for motorcycles and 0.10 for cars, buses and trucks.",
+    "60,704 frames from 99 BMA CCTV cameras, 25–31 August 2026, 06:00–21:00. Counts come from a GPU fine-tuned YOLO26s at confidence 0.25 for motorcycles and 0.10 for cars, buses and trucks. External data joined per camera-hour: PM2.5 and rain from Open-Meteo, citizen reports from Traffy Fondue.",
   "about.method": "Processing",
   "about.methodDesc":
     "A detection counts when its bounding-box bottom-centre falls inside or on the camera ROI. ROI mismatches and unreadable frames are excluded; camera 1815 has no counts.",
