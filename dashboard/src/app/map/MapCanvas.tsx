@@ -108,9 +108,9 @@ export default function MapCanvas({
             radius={isSelected ? radius + 3 : radius}
             pathOptions={{
               color: isSelected ? C.ink : markerStroke,
-              weight: isSelected ? 2 : 1.5,
+              weight: isSelected ? 2 : 0,
               fillColor: color,
-              fillOpacity: isSelected ? 0.95 : 0.8,
+              fillOpacity: isSelected ? 0.85 : 0.35,
             }}
             eventHandlers={{ click: () => onSelect(c) }}
           >

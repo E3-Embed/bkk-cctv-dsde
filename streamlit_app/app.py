@@ -421,7 +421,7 @@ def page_overview():
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("กล้องที่มีข้อมูล", f"{t['cameras']}")
     c2.metric("ภาพที่นับได้", f"{t['counted']:,}")
-    c3.metric("ชั่วโมง–กล้อง", f"{t['cameraHours']:,}")
+    c3.metric("ชั่วโมงกล้อง", f"{t['cameraHours']:,}", help="นับ 1 ชั่วโมงของกล้อง 1 ตัว เป็น 1 หน่วย")
     c4.metric("รถเฉลี่ยต่อภาพ", f"{weighted:.1f}")
 
     section("ความหนาแน่นรายวัน–ชั่วโมง")
@@ -493,7 +493,7 @@ def page_map():
         query = st.text_input("ค้นหา", placeholder="ค้นหาชื่อกล้องหรือรหัส", label_visibility="collapsed")
 
     st.caption(
-        "กลุ่มจากรูปทรงโปรไฟล์รายชั่วโมง (เทียบกับค่าฐานของแต่ละกล้อง) · "
+        "กลุ่มจากรูปทรงการจราจรรายชั่วโมง (เทียบกับค่าฐานของแต่ละกล้อง) · "
         "พีคเช้า = ขึ้นสูงช่วงเช้า · เย็นชัด = พีคเย็นสูงชัด · เย็นอ่อน = พีคเย็นต่ำและแบนกว่า"
     )
 
@@ -659,7 +659,7 @@ def page_compare():
             x1.metric("เฉลี่ย", f"{cam['meanVehicles']:.1f}")
             peak = max(series(cid).items(), key=lambda kv: kv[1]) if series(cid) else (0, 0)
             x2.metric("พีค", f"{peak[0]:02d}:00")
-            x3.metric("ภาพใช้ได้", f"{cam['usablePct']:.1f}%")
+            x3.metric("ภาพที่ใช้นับได้", f"{cam['usablePct']:.1f}%")
             st.caption(f"ค่าพีค {peak[1]:.1f} คัน/ภาพ · {cam['counted']:,} ภาพที่นับได้")
 
 
@@ -840,7 +840,7 @@ def page_camera():
     m1, m2, m3 = st.columns(3)
     m1.metric("เฉลี่ย", f"{cam['meanVehicles']:.1f} คัน/ภาพ")
     m2.metric("ภาพที่นับได้", f"{cam['counted']:,}")
-    m3.metric("สัดส่วนภาพที่ใช้ได้", f"{cam['usablePct']:.1f}%")
+    m3.metric("ภาพที่ใช้นับได้", f"{cam['usablePct']:.1f}%")
 
     rows = HOURS["hoursByCamera"].get(str(cid), [])
     df = pd.DataFrame(rows, columns=["day", "hour", "car", "moto", "bus", "truck", "vehicles", "counted", "images"])
@@ -877,7 +877,7 @@ def page_camera():
         st.altair_chart(finalize(cells, 260), width="stretch")
         st.caption("แต่ละแถว = หนึ่งวัน · สีเข้มขึ้น = ชั่วโมงนั้นเห็นรถเฉลี่ยมากขึ้น")
     with right:
-        section("โปรไฟล์รายชั่วโมง")
+        section("รูปแบบรายชั่วโมง")
         hourly = df.groupby("hour", as_index=False)["vehicles"].mean()
         area = (
             alt.Chart(hourly)
@@ -893,7 +893,7 @@ def page_camera():
 
     left, right = st.columns(2)
     with left:
-        section("ฝนเทียบกับช่วงแห้ง")
+        section("ฝนกับจำนวนรถ")
         if cam.get("rainEffect") is None:
             st.caption("ไม่มีข้อมูลฝนพอเทียบ")
         else:
@@ -901,8 +901,8 @@ def page_camera():
             a.metric("ผลต่าง", f"{cam['rainEffect']:+.1f} คัน/ภาพ", f"{cam['rainPct']:+.1f}%")
             b.metric("ผ่านเกณฑ์หรือไม่", "ผ่าน" if cam.get("rainSignificant") else "ไม่ผ่าน")
             st.caption(
-                f"ช่วงฝน {cam['rainWet']:.2f} · ช่วงแห้ง {cam['rainDry']:.2f} คัน/ภาพ · "
-                "ค่าบวก = ช่วงฝนเห็นรถมากกว่าช่วงแห้ง"
+                f"วันฝน {cam['rainWet']:.2f} · วันไม่มีฝน {cam['rainDry']:.2f} คัน/ภาพ · "
+                "ค่าบวก = วันฝนเห็นรถมากกว่าวันไม่มีฝน"
             )
     with right:
         section("สภาพแวดล้อมรอบกล้อง (300 ม.)")
