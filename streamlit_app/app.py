@@ -409,9 +409,9 @@ def top_table():
 
 def page_overview():
     ticker()
-    st.title("ถนนกรุงเทพฯ ใน 60,204 เฟรม")
+    st.title("BKK CCTV")
     st.caption(
-        "ภาพนิ่งจากกล้องวงจรปิด 99 จุดทั่วกรุงเทพฯ 25–31 ส.ค. 2026 เวลา 06:00–21:00 น. "
+        "Traffic observatory · 99 กล้อง · 60,204 เฟรม · 25–31 ส.ค. 2026 เวลา 06:00–21:00 น. · "
         "ทุกเฟรมถูกนับรถด้วยโมเดล YOLO26s ที่ปรับจูนแล้ว"
     )
 
@@ -488,6 +488,11 @@ def page_map():
     with f2:
         query = st.text_input("ค้นหา", placeholder="ค้นหาชื่อกล้องหรือรหัส", label_visibility="collapsed")
 
+    st.caption(
+        "กลุ่มจากรูปทรงโปรไฟล์รายชั่วโมง (เทียบกับค่าฐานของแต่ละกล้อง) · "
+        "พีคเช้า = ขึ้นสูงช่วงเช้า · เย็นชัด = พีคเย็นสูงชัด · เย็นอ่อน = พีคเย็นต่ำและแบนกว่า"
+    )
+
     q = (query or "").strip().lower()
     visible = [
         c
@@ -535,7 +540,7 @@ def page_map():
         get_fill_color="rgb",
         get_radius="radius",
         pickable=True,
-        opacity=0.6,
+        opacity=0.35,
     )
     deck = pdk.Deck(
         layers=[layer],
@@ -799,7 +804,8 @@ def page_insights():
             )
     st.caption(
         "ค่าซิลูเอตสูงสุด 0.28 ที่ 2 กลุ่ม และ 0.20 ที่ 3 กลุ่ม รูปแบบจึงต่อเนื่องมากกว่าแยกขาด "
-        "แต่การแบ่ง 3 กลุ่มยังแยกพีคเย็นแรงออกจากพีคเย็นอ่อนได้ชัด"
+        "แต่การแบ่ง 3 กลุ่มยังแยกพีคเย็นแรง (ขึ้นชัน ~1.4 เท่าของค่าฐาน) ออกจากพีคเย็นอ่อน "
+        "(แบนกว่า ~1.2 เท่า) ได้ชัด"
     )
 
 
@@ -955,7 +961,7 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.markdown(
-        f"<div style='font-size:11px;color:{P['faint']};margin:2px 0 14px'>ธีม Obsidian · 99 กล้อง · 60,204 ภาพ · 25–31 ส.ค. 2026</div>",
+        f"<div style='font-size:11px;color:{P['faint']};margin:2px 0 14px'>99 กล้อง · 60,204 ภาพ · 25–31 ส.ค. 2026</div>",
         unsafe_allow_html=True,
     )
 

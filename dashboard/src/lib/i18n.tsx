@@ -85,7 +85,7 @@ const th: Record<string, string> = {
   "chart.vehicles": "คัน/ภาพ",
   "chart.mean": "เฉลี่ย",
 
-  "overview.title": "ถนนกรุงเทพฯ ใน 60,204 เฟรม",
+  "overview.title": "BKK CCTV",
   "overview.lede":
     "ภาพนิ่งจากกล้องวงจรปิด 99 จุดทั่วกรุงเทพฯ ระหว่าง 25–31 ส.ค. 2026 เวลา 06:00–21:00 น. ทุกเฟรมถูกนับรถด้วยโมเดล YOLO26s ที่ปรับจูนแล้ว",
   "overview.meta": "25–31 ส.ค. 2026 · 06:00–21:00 ICT",
@@ -401,7 +401,7 @@ const en: Record<string, string> = {
   "chart.vehicles": "veh/image",
   "chart.mean": "Mean",
 
-  "overview.title": "Bangkok's streets in 60,204 frames",
+  "overview.title": "BKK CCTV",
   "overview.lede":
     "99 BMA CCTV cameras recorded 60,204 counted frames from 25–31 August 2026, 06:00–21:00. Every frame was vehicle-counted by a fine-tuned YOLO26s model.",
   "overview.meta": "25–31 AUG 2026 · 06:00–21:00 ICT",
