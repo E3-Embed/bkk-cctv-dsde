@@ -66,7 +66,7 @@ DARK = {
     "weekend": "#3F4348",
     "sage": "#63C98E",
     "honey": "#E0A85E",
-    "map": "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+    "map": "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
 }
 LIGHT = {
     "bg": "#FAFAFA",
@@ -535,7 +535,7 @@ def page_map():
         get_radius="radius",
         pickable=True,
         stroked=True,
-        get_line_color=[247, 248, 248] if st.session_state.dark else [10, 10, 11],
+        get_line_color=[10, 10, 11],
         line_width_min_pixels=1,
         opacity=0.92,
     )
