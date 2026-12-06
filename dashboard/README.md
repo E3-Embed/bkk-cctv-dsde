@@ -7,8 +7,8 @@ It reads the committed gold tables and analysis outputs and turns them into five
 |---|---|
 | `/` | Week overview: 60,204 counted frames, hourly rhythm, vehicle mix, daily totals, top cameras, clusters, data quality |
 | `/map` | Map of 99 cameras, filterable by daily pattern, with search and a camera side panel |
-| `/camera/[id]` | One camera across the week: hourly series, vehicle mix, rain vs dry, surroundings, cluster |
-| `/insights` | The four findings from `reports/traffic_insights.md` as interactive charts |
+| `/camera/[id]` | One camera across the week: hourly series with PM2.5, vehicle mix, rain vs dry, surroundings, Traffy reports and vehicles–PM2.5 ρ, cluster |
+| `/insights` | The four findings from `reports/traffic_insights.md` as interactive charts, plus a supplementary section on traffic, PM2.5 and Traffy complaints |
 | `/about` | Data provenance, processing method, key numbers and limitations |
 
 The UI is bilingual (ไทย / English). Language choice is stored in `localStorage`.
@@ -62,6 +62,25 @@ The script `scripts/build-data.mjs` reads:
 - `../data/raw/cctv_info.csv`
 - `../data/processed/camera_hour_coverage.csv`
 - `../data/processed/traffic_analysis/*.csv`
+- `../data/external/camera_hour_external.csv` — PM2.5 and rain (Open-Meteo) plus Traffy Fondue
+  report counts within 500 m, joined to the vehicle counts on `camera_id` + `time`
+
+### ข้อมูลภายนอกบน dashboard
+
+`build-data.mjs` join ผลนับรถรายกล้อง×ชั่วโมงกับ `camera_hour_external.csv` แล้วคำนวณ:
+
+- ต่อกล้อง×ชั่วโมง: PM2.5 และฝน เพิ่มลงใน `hours.json` (ใช้กับกราฟสัปดาห์ในหน้า `/camera/[id]`)
+- ต่อกล้อง: Spearman ρ ระหว่างรถต่อภาพกับ PM2.5 (เฉพาะชั่วโมงที่มีทั้งสองค่า และต้องมีอย่างน้อย 30 ชั่วโมง)
+  และจำนวนเรื่อง Traffy ในรัศมี 500 ม. ทั้งสัปดาห์ แยกหมวดจราจร
+- ระดับเมือง: ค่าเฉลี่ยรายชั่วโมงของวัน (06–21) ของรถและ PM2.5, ค่ากลาง ρ และจำนวนกล้องที่ ρ > 0
+  แสดงในส่วน "จราจรกับ PM2.5 และเรื่องร้องเรียน" ของหน้า `/insights`
+
+PM2.5 เป็นค่ากริดจากโมเดล Open-Meteo ไม่ใช่เซ็นเซอร์ริมถนน ความสัมพันธ์จึงเป็นเชิงพรรณนา เทียบภายในกล้องเดียวกัน
+ตรวจตัวเลขซ้ำด้วย pandas ได้จากโฟลเดอร์ repo:
+
+```powershell
+python scripts/check_dashboard_external.py
+```
 
 Run `npm run data` again whenever those files change, then rebuild.
 

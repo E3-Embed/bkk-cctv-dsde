@@ -63,6 +63,8 @@ const tidalSwing = readCsv("data/processed/traffic_analysis/tidal_swing.csv");
 const tidalProfiles = readCsv("data/processed/traffic_analysis/tidal_hour_profiles.csv");
 const rainEffect = readCsv("data/processed/traffic_analysis/rain_camera_effect.csv");
 const lagPeaks = readCsv("data/processed/traffic_analysis/ratchada_lag_peaks.csv");
+// ข้อมูลภายนอกต่อกล้อง×ชั่วโมง (Open-Meteo PM2.5 + ฝน, Traffy Fondue) — join ด้วย camera_id + time
+const externalHours = readCsv("data/external/camera_hour_external.csv");
 
 // ---------- กล้อง ----------
 const infoById = new Map(cameraInfo.map((r) => [Number(r.camera_id), r]));
@@ -92,6 +94,68 @@ function englishName(info) {
       v.length > 3,
   );
   return good ?? info.location;
+}
+
+// ---------- ข้อมูลภายนอก: PM2.5 ฝน และ Traffy ----------
+const extKey = (id, time) => `${Number(id)}|${time.slice(0, 19)}`;
+const extByKey = new Map(externalHours.map((r) => [extKey(r.camera_id, r.time), r]));
+const traffyById = new Map();
+for (const r of externalHours) {
+  // Traffy เป็นยอดทั้งสัปดาห์ในรัศมี 500 ม. ค่าเดียวกันทุกชั่วโมงของกล้อง
+  traffyById.set(Number(r.camera_id), {
+    all: num(r.traffy_week_all_500m),
+    traffic: num(r.traffy_week_traffic_500m),
+  });
+}
+const joined = cameraHours.map((r) => {
+  const e = extByKey.get(extKey(r.camera_id, r.time));
+  return {
+    id: Number(r.camera_id),
+    hour: Number(r.time.slice(11, 13)),
+    vehicles: num(r.mean_n_vehicle),
+    pm25: e ? num(e.pm2_5) : null,
+    precipitation: e ? num(e.precipitation) : null,
+  };
+});
+const unmatched = joined.filter((r) => r.pm25 == null).length;
+
+// Spearman ρ = Pearson ของอันดับ (อันดับเท่ากันใช้อันดับเฉลี่ย แบบ pandas)
+function ranks(values) {
+  const order = values.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+  const out = new Array(values.length);
+  for (let i = 0; i < order.length; ) {
+    let j = i;
+    while (j + 1 < order.length && order[j + 1][0] === order[i][0]) j++;
+    const rank = (i + j) / 2 + 1;
+    for (let k = i; k <= j; k++) out[order[k][1]] = rank;
+    i = j + 1;
+  }
+  return out;
+}
+function pearson(x, y) {
+  const n = x.length;
+  const mx = x.reduce((a, b) => a + b, 0) / n;
+  const my = y.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0;
+  let sxx = 0;
+  let syy = 0;
+  for (let i = 0; i < n; i++) {
+    sxy += (x[i] - mx) * (y[i] - my);
+    sxx += (x[i] - mx) ** 2;
+    syy += (y[i] - my) ** 2;
+  }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+}
+const spearman = (x, y) => pearson(ranks(x), ranks(y));
+
+const MIN_RHO_HOURS = 30;
+const pmRhoById = new Map();
+for (const id of new Set(joined.map((r) => r.id))) {
+  const rows = joined.filter((r) => r.id === id && r.vehicles != null && r.pm25 != null);
+  const rho = rows.length >= MIN_RHO_HOURS
+    ? spearman(rows.map((r) => r.vehicles), rows.map((r) => r.pm25))
+    : null;
+  pmRhoById.set(id, { rho, n: rows.length });
 }
 
 const clusterNames = {
@@ -135,6 +199,10 @@ const cameras = [...clusterById.keys()]
       schools: num(member.n_school_300m),
       hospitals: num(member.n_hospital_300m),
       lanes: num(member.road_lanes),
+      traffyAll: traffyById.get(id)?.all ?? null,
+      traffyTraffic: traffyById.get(id)?.traffic ?? null,
+      pmRho: round(pmRhoById.get(id)?.rho ?? null, 3),
+      pmHours: pmRhoById.get(id)?.n ?? 0,
     };
   });
 
@@ -312,12 +380,67 @@ const clusters = clusterProfiles.map((r) => {
   };
 });
 
+// ---------- จราจรกับ PM2.5 และเรื่องร้องเรียน ----------
+function median(values) {
+  const v = values.filter((x) => x != null && Number.isFinite(x)).sort((a, b) => a - b);
+  return v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null;
+}
+const externalHourly = HOURS.map((hour) => {
+  const rows = joined.filter((r) => r.hour === hour);
+  return {
+    hour,
+    vehicles: round(mean(rows.map((r) => r.vehicles))),
+    pm25: round(mean(rows.map((r) => r.pm25))),
+    precipitation: round(mean(rows.map((r) => r.precipitation)), 3),
+    cameras: new Set(rows.map((r) => r.id)).size,
+  };
+});
+const rhoValues = cameras.map((c) => pmRhoById.get(c.id)?.rho).filter((v) => v != null);
+const RHO_BIN = 0.1;
+const rhoBins = [];
+for (let lo = -1; lo < 1 - 1e-9; lo += RHO_BIN) {
+  const from = round(lo, 1);
+  const to = round(lo + RHO_BIN, 1);
+  rhoBins.push({
+    from,
+    to,
+    count: rhoValues.filter((v) => v >= from && (to >= 1 ? v <= to : v < to)).length,
+  });
+}
+const firstBin = rhoBins.findIndex((b) => b.count > 0);
+const lastBin = rhoBins.findLastIndex((b) => b.count > 0);
+const traffyAllValues = cameras.map((c) => c.traffyAll);
+const traffyTrafficValues = cameras.map((c) => c.traffyTraffic);
+const external = {
+  hourly: externalHourly,
+  rho: {
+    median: round(median(rhoValues), 3),
+    positive: rhoValues.filter((v) => v > 0).length,
+    cameras: rhoValues.length,
+    minHours: MIN_RHO_HOURS,
+    min: round(Math.min(...rhoValues), 3),
+    max: round(Math.max(...rhoValues), 3),
+    bins: rhoBins.slice(Math.max(0, firstBin - 1), lastBin + 2),
+  },
+  traffy: {
+    medianAll: median(traffyAllValues),
+    medianTraffic: median(traffyTrafficValues),
+    totalAll: traffyAllValues.reduce((a, b) => a + (b ?? 0), 0),
+    totalTraffic: traffyTrafficValues.reduce((a, b) => a + (b ?? 0), 0),
+  },
+  pm25Range: [
+    round(Math.min(...joined.map((r) => r.pm25).filter((v) => v != null)), 1),
+    round(Math.max(...joined.map((r) => r.pm25).filter((v) => v != null)), 1),
+  ],
+};
+
 // ---------- ต่อกล้อง (รายชั่วโมงทั้งสัปดาห์) ----------
 const hoursByCamera = {};
 for (const r of cameraHours) {
   const id = String(Number(r.camera_id));
   const date = r.time.slice(0, 10);
   const hour = Number(r.time.slice(11, 13));
+  const e = extByKey.get(extKey(r.camera_id, r.time));
   (hoursByCamera[id] ??= []).push([
     dateIndex.get(date),
     hour,
@@ -328,6 +451,8 @@ for (const r of cameraHours) {
     round(num(r.mean_n_vehicle), 2),
     Number(r.n_counted),
     Number(r.n_images),
+    e ? round(num(e.pm2_5), 1) : null,
+    e ? round(num(e.precipitation), 2) : null,
   ]);
 }
 for (const id of Object.keys(hoursByCamera)) {
@@ -370,6 +495,7 @@ const dashboard = {
   rain: { rows: rainRows, median: round(rainMedian) },
   lag,
   clusters,
+  external,
 };
 
 writeFileSync(resolve(outDir, "dashboard.json"), JSON.stringify(dashboard));
@@ -379,6 +505,9 @@ console.log(
   `dashboard.json ${(JSON.stringify(dashboard).length / 1024).toFixed(0)} KB · hours.json ${(
     JSON.stringify({ dates, hoursByCamera }).length / 1024
   ).toFixed(0)} KB`,
+);
+console.log(
+  `external: unmatched=${unmatched} rhoMedian=${external.rho.median} rhoPositive=${external.rho.positive}/${external.rho.cameras}`,
 );
 console.log(
   `cameras=${cameras.length} cameraHours=${coveredViews} images=${totalFrames} counted=${totalCounted}`,

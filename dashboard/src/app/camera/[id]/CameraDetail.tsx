@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
-import { cameraName, fmt, fmtInt, fmtSigned, fmtHour } from "@/lib/format";
+import { cameraName, fmt, fmtInt, fmtSigned, fmtHour, fmtRho } from "@/lib/format";
 import { C } from "@/lib/theme";
-import type { Camera, CameraSeries, Cluster } from "@/lib/types";
+import type { Camera, CameraSeries, Cluster, ExternalData } from "@/lib/types";
 import { Panel, SectionHead, Stat, ClusterDot, Chip } from "@/components/ui";
 import { CameraWeekChart } from "@/components/charts/CameraWeekChart";
 import { CameraHourProfile } from "@/components/charts/CameraHourProfile";
@@ -15,11 +15,13 @@ export function CameraDetail({
   series,
   dates,
   cluster,
+  external,
 }: {
   camera: Camera;
   series: CameraSeries[];
   dates: string[];
   cluster: Cluster | null;
+  external: ExternalData;
 }) {
   const { t, lang } = useI18n();
   const hours = series.filter((r) => r[1] <= 20);
@@ -103,7 +105,9 @@ export function CameraDetail({
           <div className="mt-4">
             <CameraWeekChart series={series} dates={dates} />
           </div>
-          <p className="mt-1 text-[11px] text-faint">{t("camera.partialHour")}</p>
+          <p className="mt-2 text-[11px] text-faint">
+            {t("camera.partialHour")} · {t("ext.caveat")}
+          </p>
         </Panel>
         <Panel className="p-5 sm:p-6">
           <SectionHead title={t("camera.hourTitle")} desc={t("camera.hourDesc")} />
@@ -113,7 +117,7 @@ export function CameraDetail({
         </Panel>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid gap-4 lg:grid-cols-3">
         <Panel className="p-5 sm:p-6">
           <SectionHead title={t("camera.rainTitle")} desc={t("camera.rainDesc")} />
           {camera.rainEffect == null ? (
@@ -178,6 +182,48 @@ export function CameraDetail({
           </div>
           <div className="mt-5 border-t border-line pt-3 text-[11px] text-faint">
             {t("cluster.poiNote")}
+          </div>
+        </Panel>
+
+        <Panel className="p-5 sm:p-6">
+          <SectionHead title={t("ext.panelTitle")} desc={t("ext.panelDesc")} />
+          <div className="mt-5 flex flex-col gap-5">
+            <div>
+              <div className="text-[11px] text-muted">{t("ext.traffyLabel")}</div>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+                <span className="num text-[26px] leading-none text-ink">{camera.traffyAll ?? "–"}</span>
+                <span className="text-[11px] text-faint">
+                  {t("ext.traffyValue", { n: camera.traffyTraffic ?? "–" })}
+                </span>
+              </div>
+              <div className="mt-1 text-[11px] text-faint">
+                {t("ext.traffyMedian", {
+                  all: external.traffy.medianAll,
+                  traffic: external.traffy.medianTraffic,
+                })}
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-muted">{t("ext.rhoLabel")}</div>
+              {camera.pmRho == null ? (
+                <div className="mt-1 text-[12px] text-faint">
+                  {t("ext.rhoNone", { n: external.rho.minHours })}
+                </div>
+              ) : (
+                <>
+                  <div className="num mt-1 text-[26px] leading-none text-ink">
+                    {fmtRho(camera.pmRho)}
+                  </div>
+                  <div className="mt-1 text-[11px] text-faint">
+                    {t("ext.rhoNote", { n: camera.pmHours })} · {t("common.median")}{" "}
+                    {fmtRho(external.rho.median)}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="mt-5 border-t border-line pt-3 text-[11px] leading-relaxed text-faint">
+            {t("ext.traffyCaveat")}
           </div>
         </Panel>
       </section>

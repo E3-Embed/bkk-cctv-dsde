@@ -13,7 +13,7 @@
 | Computer Vision | มีผลรันพร้อมวิเคราะห์ | YOLO26s fine-tuned บนภาพต้นฉบับจาก 99 กล้อง |
 | 1. Data Engineering | เสร็จ | [docs/data_engineering.md](docs/data_engineering.md) — ทำความสะอาด ตรวจคุณภาพภาพ ตาราง gold (images / camera_hour / cameras) นโยบายความครบของข้อมูล และ workflow คำสั่งเดียว (`make data`) |
 | 2. Data Science | เสร็จ | [โน้ตบุ๊กวิเคราะห์](notebooks/traffic_data_science.ipynb) — ความไม่สมดุลระหว่างทิศทาง ฝน เวลาหน่วงบนรัชดาฯ และรูปแบบรายวัน |
-| 3. BI Dashboard | เสร็จ | [dashboard/](dashboard/) — ภาพรวม แผนที่ 99 กล้อง รายละเอียดรายกล้อง และ 4 ข้อค้นพบ |
+| 3. BI Dashboard | เสร็จ | [dashboard/README.md](dashboard/README.md) — Next.js 5 หน้า: ภาพรวม แผนที่ 99 กล้อง รายละเอียดรายกล้อง 4 ข้อค้นพบ และที่มาข้อมูล · รันด้วย `cd dashboard && npm ci && npm run dev` ([วิธีรัน](#bi-dashboard)) |
 | 4. Insights | เสร็จ | [ข้อค้นพบ 4 ข้อ](reports/traffic_insights.md) พร้อมตัวเลข ข้อเสนอแนะ และข้อจำกัด |
 
 ## ข้อมูล
