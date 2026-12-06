@@ -2,9 +2,7 @@
 
 # Bangkok CCTV Image Analysis
 
-**แปลงภาพกล้องจราจร กทม. 60,000 กว่าภาพ ให้เป็นจำนวนรถ ข้อค้นพบที่ทดสอบทางสถิติ และ BI dashboard**
-
-*Turning 60,000+ Bangkok traffic-camera frames into vehicle counts, tested insights and an interactive BI dashboard.*
+**Turning 60,000+ Bangkok traffic-camera frames into vehicle counts, statistically tested insights and an interactive BI dashboard.**
 
 ![Python](https://img.shields.io/badge/Python-pandas%20%C2%B7%20numpy-3776AB?logo=python&logoColor=white)
 ![YOLO](https://img.shields.io/badge/YOLO26s-fine--tuned-111111)
@@ -12,129 +10,129 @@
 ![Tests](https://img.shields.io/badge/tests-88%20passed-2ea44f)
 ![Data sources](https://img.shields.io/badge/external%20data-5%20APIs-0077d4)
 
-DSDE 2110403 Data Science and Data Engineering · จุฬาลงกรณ์มหาวิทยาลัย · ภาคต้น 2026
+DSDE 2110403 Data Science and Data Engineering · Chulalongkorn University · Semester 1, 2026
 
-<img src="docs/assets/dashboard_demo.gif" alt="สาธิต dashboard: กรองสุดสัปดาห์ 16:00–20:00 แล้วตัวเลขและกราฟเปลี่ยนตาม จากนั้นเปิดหน้ากล้องแยกเสาชิงช้า หน้าเทียบกล้อง และหน้าข้อค้นพบ" width="100%">
+<img src="docs/assets/dashboard_demo.gif" alt="Dashboard demo: filtering to weekends 16:00–20:00 recomputes every number and chart, then the Sao Chingcha camera page, the camera comparison and the findings page" width="100%">
 
 </div>
 
-## สรุปในหนึ่งนาที
+## At a glance
 
-โจทย์ให้ภาพนิ่งจากกล้อง CCTV ของ กทม. **100 จุด 61,319 ภาพ** ช่วง 25–31 ส.ค. 2026 ซึ่งยังเป็นแค่ภาพ ไม่มีตัวเลขให้วิเคราะห์
-ทีมเราสร้างระบบตั้งแต่ต้นจนจบ:
+The brief gave us still images from **100 Bangkok Metropolitan Administration (BMA) traffic cameras, 61,319 frames** taken on 25–31 August 2026. They were only pictures, with no numbers to analyse.
+We built the whole system end to end:
 
-1. **นับรถในภาพ** ด้วย YOLO26s ที่ fine-tune เอง นับเฉพาะในพื้นที่ถนน (ROI) ที่วาดไว้ครบ 100 กล้อง
-2. **ดึงข้อมูลภายนอก 5 แหล่ง** (ฝน, PM2.5, OpenStreetMap, เวลาพระอาทิตย์ขึ้น–ตก, เรื่องร้องเรียน Traffy Fondue) มาต่อกับทุกภาพ
-3. **ทำความสะอาดและสร้างตารางกลาง** กล้อง × ชั่วโมง 11,200 แถว พร้อมกติกา QC ที่ติดธงแทนการลบ
-4. **ตอบ 4 คำถาม** ด้วยการทดสอบทางสถิติ (permutation test, K-means) ทั้งข้อที่เจอผลและข้อที่บอกได้ว่าข้อมูลยังไม่พอ
-5. **แสดงผลบน BI dashboard** ภาษาไทย/อังกฤษ กรองตามวันและช่วงเวลาได้ เจาะดูได้รายกล้อง
+1. **Count vehicles** with a YOLO26s model we fine-tuned, counting only inside a hand-drawn road region (ROI) for each of the 100 cameras.
+2. **Scrape 5 external sources** (rain, PM2.5, OpenStreetMap, sunrise/sunset times, Traffy Fondue citizen reports) and join them to every frame.
+3. **Clean the data and build one central table** of 11,200 camera-hours, with QC rules that flag bad data instead of deleting it.
+4. **Answer 4 questions** with statistical tests (permutation tests, K-means), reporting both the findings and the questions the data cannot answer yet.
+5. **Present everything in a BI dashboard** in Thai and English, filterable by day and hour, with a drill-down page for every camera.
 
-ทั้งระบบรันซ้ำได้ด้วยคำสั่งเดียว `make pipeline` และมี test 88 ตัวคอยเช็ก
+The whole pipeline reruns with one command, `make pipeline`, and 88 tests guard it.
 
-| กล้องที่วิเคราะห์ | ภาพที่นับรถได้ | กล้อง × ชั่วโมง | แหล่งข้อมูลภายนอก | เรื่องร้องเรียน Traffy | Tests |
+| Cameras analysed | Frames counted | Camera-hours | External sources | Traffy reports | Tests |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | **99** | **60,204** | **11,200** | **5** | **1,127** | **88** |
 
-## ผลลัพธ์
+## Results
 
-ตัวเลขทั้งหมดมาจาก [รายงานข้อค้นพบ](reports/traffic_insights.md) และ [โน้ตบุ๊กวิเคราะห์](notebooks/traffic_data_science.ipynb)
-กล้องแต่ละตัวเห็นถนนไม่เท่ากัน ทุกข้อจึงเทียบภายในกล้องเดียวกันก่อนเสมอ
+The numbers below come from the [findings report](reports/traffic_insights.md) and the [analysis notebook](notebooks/traffic_data_science.ipynb).
+Each camera sees a different amount of road, so every comparison is made within the same camera first.
 
-### 1. ถนนเส้นเดียวกัน คนละทิศ คึกคักไม่พร้อมกัน
+### 1. Opposite directions of the same road peak at different times
 
-**5 จาก 6 คู่กล้อง** มีความต่างระหว่างสองทิศที่แกว่งตามเวลาเกินกว่าจะเกิดโดยบังเอิญ (permutation test สลับชั่วโมง 1,000 รอบ, p < 0.05)
-ชัดที่สุดคือ **หน้าบิ๊กซีลาดพร้าว** ดัชนีเปลี่ยนจาก **−0.36 ตอน 06:00** (ฝั่งมุ่งลาดพร้าวคึกคักกว่า) เป็น **+0.26 ตอน 20:00** (กลับกัน)
-เป็นแบบนี้ **ทุกวัน** ที่มีข้อมูล (ระยะแกว่ง 0.62, p = 0.001)
+In **5 of 6 camera pairs**, the gap between the two directions swings across the day by more than chance would allow (permutation test shuffling hours 1,000 times, p < 0.05).
+The clearest case is **in front of Big C Lat Phrao**: the direction index moves from **−0.36 at 06:00** (the side heading to Lat Phrao is busier) to **+0.26 at 20:00** (the reverse),
+and the pattern holds on **every day** with data (swing 0.62, p = 0.001).
 
-<img src="docs/figures/traffic_tidal.png" alt="ดัชนีทิศทางหลังปรับสเกลตามกล้อง คู่ 136/137 แกว่งจาก −0.36 ตอน 06:00 เป็น +0.26 ตอน 20:00" width="85%">
+<img src="docs/figures/traffic_tidal.png" alt="Direction index scaled by each camera's mean; pair 136/137 swings from −0.36 at 06:00 to +0.26 at 20:00" width="85%">
 
-### 2. ฝนตกแล้วรถในภาพแทบไม่เปลี่ยน ยกเว้นแยกเสาชิงช้า
+### 2. Rain barely changes the number of vehicles, except at Sao Chingcha
 
-ภาพรวม 99 กล้อง ผลต่างฝน − แห้งมีค่ากลางแค่ **−0.04 คันต่อภาพ (−0.7%)**
-เมื่อทดสอบแบบคิดรวมการเลือกกล้องที่ต่างมากที่สุดจาก 99 ตัวแล้ว เหลือผ่านกล้องเดียว คือ **แยกเสาชิงช้า** ที่รถในภาพลดจาก **11.67 เหลือ 7.00 คันต่อภาพ (−40%)** ตอนฝนตก (family-wise p = 0.029)
-ส่วนกล้องหน้าโรงเรียนสามเสนที่ดูเหมือนรถเพิ่ม 24% ไม่ผ่านการทดสอบ (p = 0.625) จึงยังสรุปไม่ได้
+Across 99 cameras, the median rain-minus-dry difference is only **−0.04 vehicles per frame (−0.7%)**.
+After a test that accounts for picking the most extreme camera out of 99, one camera remains: **Sao Chingcha Intersection**, where vehicles per frame drop from **11.67 to 7.00 (−40%)** when it rains (family-wise p = 0.029).
+The camera near Samsenwittayalai School, which appears to gain 24% in the rain, does not pass the test (p = 0.625), so we draw no conclusion there.
 
-<img src="docs/figures/traffic_rain.png" alt="ผลต่างจำนวนรถระหว่างฝนกับช่วงแห้ง 10 กล้องที่ต่างมากสุด กล้อง 395 ผ่านการทดสอบ" width="85%">
+<img src="docs/figures/traffic_rain.png" alt="Rain-minus-dry difference for the 10 cameras with the largest gaps; camera 395 passes the test" width="85%">
 
-### 3. รถติดบนรัชดาฯ ลามตามทิศหรือไม่: ข้อมูลชุดนี้ยังตอบไม่ได้
+### 3. Does congestion on Ratchadaphisek Road spread downstream? This data cannot tell
 
-ถ้ารถติดลามจริง กล้องข้างหน้าควรติดตามหลังกล้องข้างหลังสักพัก แต่ **ทั้ง 5 คู่** มีค่าสหสัมพันธ์สูงสุดที่เวลาหน่วงศูนย์หรือติดลบ (ดีสุด r = 0.34 ที่ −15 นาที)
-เหตุผลหลักคือภาพห่างกันราว 15 นาที ซึ่งหยาบเกินไปสำหรับกล้องที่อยู่ห่างกันไม่ถึง 2 กม. เราจึงรายงานตรงๆ ว่าข้อนี้ยังสรุปไม่ได้
+If congestion spread along the road, the downstream camera should follow the upstream one after a delay. Instead, **all 5 pairs** peak at zero or negative lag (best r = 0.34 at −15 minutes).
+Frames arrive roughly every 15 minutes, which is too coarse for cameras less than 2 km apart, so we report this question as unresolved.
 
-<img src="docs/figures/traffic_ratchada.png" alt="Pearson r ที่เวลาหน่วงต่างๆ ของคู่กล้องบนรัชดาฯ" width="85%">
+<img src="docs/figures/traffic_ratchada.png" alt="Pearson r at different lags for camera pairs on Ratchadaphisek Road" width="85%">
 
-### 4. จังหวะรถในหนึ่งวันแบ่งได้ 3 กลุ่ม
+### 4. Daily traffic rhythms fall into 3 groups
 
-K-means บนรูปทรงโปรไฟล์รายชั่วโมงแบ่งกล้องได้เป็น **พีคเช้า 25 กล้อง** (สูงสุด 07:00 ที่ 1.41 เท่าของค่าเฉลี่ย), **เย็นชัด 21 กล้อง** (17:00 ที่ 1.57 เท่า) และ **เย็นอ่อน 53 กล้อง** (1.19 เท่า)
-กลุ่มเย็นชัดมีสถานีรถไฟในรัศมี 300 ม. เฉลี่ย **0.48 แห่งต่อกล้อง** เทียบกับ 0.12 และ 0.17 ในอีกสองกลุ่ม (สถิติเชิงพรรณนา)
-silhouette สูงสุดที่ 2 กลุ่ม (0.28) แต่เลือก 3 กลุ่ม (0.20) เพราะแยกพีคเย็นชัดออกมาได้ ซึ่งนำไปใช้ต่อได้มากกว่า
+K-means on the shape of each camera's hourly profile finds a **morning-peak group of 25 cameras** (1.41× the camera mean at 07:00), a **strong evening-peak group of 21** (1.57× at 17:00) and a **mild evening-peak group of 53** (1.19×).
+Strong-evening cameras have on average **0.48 rail stations within 300 m**, against 0.12 and 0.17 for the other groups (a descriptive statistic).
+Silhouette is highest with 2 groups (0.28), but we keep 3 (0.20) because the third group separates the strong evening peak, which is more useful in practice.
 
-<img src="docs/figures/traffic_clusters.png" alt="โปรไฟล์รายวันของ 3 กลุ่มกล้อง" width="85%">
+<img src="docs/figures/traffic_clusters.png" alt="Daily profiles of the three camera groups" width="85%">
 
-### ข้อมูลเสริมจากข้อมูลที่ scrape มา
+### Supplementary results from the scraped data
 
-- **PM2.5 กับจำนวนรถ:** ค่ากลางของ Spearman ρ ภายในกล้องคือ **0.00** เป็นบวกแค่ **51 จาก 99 กล้อง** ในสัปดาห์นี้จึงยังไม่เห็นว่าฝุ่นขึ้นลงตามจำนวนรถ
-- **Traffy Fondue:** เรื่องร้องเรียนหมวดจราจรรอบกล้องไม่ต่างกันชัดระหว่าง 3 กลุ่ม (p = 0.275)
-- **วันธรรมดากับวันหยุด:** สุดสัปดาห์รถเฉลี่ยลดจาก 8.7 เหลือ **7.3 คันต่อภาพ** และชั่วโมงที่รถเยอะที่สุดเลื่อนจาก **17:00 เป็น 12:00**
+- **PM2.5 vs vehicles:** the median within-camera Spearman ρ is **0.00**, positive at only **51 of 99 cameras**, so PM2.5 does not track vehicle counts this week.
+- **Traffy Fondue:** traffic complaints around cameras do not differ clearly between the 3 groups (p = 0.275).
+- **Weekdays vs weekends:** on weekends the average falls from 8.7 to **7.3 vehicles per frame**, and the busiest hour moves from **17:00 to 12:00**.
 
-### โมเดลนับรถ
+### Vehicle-counting model
 
-ประเมินบนชุดทดสอบที่คนติดป้ายเอง 98 ภาพ ([ผลเทียบ](data/evaluation/finetune_yolo26s_cctv_v1/comparison.csv))
+Evaluated on 98 hand-labelled test images ([comparison](data/evaluation/finetune_yolo26s_cctv_v1/comparison.csv)).
 
-| | YOLO26s เดิม | Fine-tuned |
+| | Base YOLO26s | Fine-tuned |
 |---|:---:|:---:|
-| Recall มอเตอร์ไซค์ | 14.0% | **48.3%** |
-| ความคลาดเคลื่อนการนับเฉลี่ย (MAE) | 3.19 คัน/ภาพ | **2.51 คัน/ภาพ** |
+| Motorcycle recall | 14.0% | **48.3%** |
+| Mean absolute counting error | 3.19 vehicles/frame | **2.51 vehicles/frame** |
 
-โมเดลยังนับต่ำกว่าจริงเฉลี่ย 1.69 คันต่อภาพ ผลวิเคราะห์จึงเทียบภายในกล้องเดียวกัน ไม่เทียบจำนวนรถข้ามกล้อง
+The model still undercounts by 1.69 vehicles per frame on average. This is why the analysis compares within cameras and never compares raw counts across cameras.
 
-## BI Dashboard
+## BI dashboard
 
-Next.js 16 + Recharts + Leaflet อ่านข้อมูลจาก repo โดยตรง มีธีมมืดและสว่าง ภาษาไทยและอังกฤษ
+Built with Next.js 16, Recharts and Leaflet. It reads the data committed in this repo and has dark and light themes in Thai and English.
 
-| หน้า | ทำอะไรได้ |
+| Page | What you can do |
 |---|---|
-| ภาพรวม | ตัวกรองวันและช่วงชั่วโมง แล้ว KPI, heatmap วัน × ชั่วโมง, กราฟรายชั่วโมง, ส่วนผสมรถ และกราฟรายวันคำนวณใหม่ทันที |
-| แผนที่กล้อง | กล้อง 99 จุด กรองตามกลุ่มรูปแบบรายวัน ค้นหาชื่อจุดได้ |
-| รายกล้อง | ทั้งสัปดาห์ของกล้องนั้น ฝนเทียบแห้ง สถานที่รอบกล้อง กราฟรถเทียบ PM2.5 และเรื่องร้องเรียน Traffy |
-| เทียบกล้อง | วางสองกล้องเทียบกันชั่วโมงต่อชั่วโมง |
-| ข้อค้นพบ | ผล 4 ข้อเป็นกราฟ interactive พร้อมข้อมูลเสริม PM2.5 และ Traffy |
+| Overview | Filter by day and hour range; the KPIs, day × hour heatmap, hourly chart, vehicle mix and daily chart recompute instantly |
+| Camera map | See all 99 cameras, filter them by daily-pattern group and search by name |
+| Camera detail | Follow one camera through the week: rain vs dry, surroundings, vehicles vs PM2.5 and Traffy reports |
+| Compare | Put two cameras side by side, hour by hour |
+| Findings | Explore the 4 results as interactive charts, plus the PM2.5 and Traffy supplement |
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/figures/slides/dashboard_overview_filter_weekend.png" alt="หน้าภาพรวมกรองสุดสัปดาห์ 16:00–20:00"><br><sub>ภาพรวม กรองสุดสัปดาห์ 16:00–20:00</sub></td>
-    <td width="50%"><img src="docs/figures/slides/dashboard_map.png" alt="แผนที่ 99 กล้องแยกตามกลุ่ม"><br><sub>แผนที่ 99 กล้อง แยกสีตามกลุ่มรูปแบบรายวัน</sub></td>
+    <td width="50%"><img src="docs/figures/slides/dashboard_overview_filter_en.png" alt="Overview filtered to weekends 16:00–20:00"><br><sub>Overview filtered to weekends, 16:00–20:00</sub></td>
+    <td width="50%"><img src="docs/figures/slides/dashboard_camera_395_en.png" alt="Sao Chingcha camera page"><br><sub>Sao Chingcha camera: hourly vehicles against PM2.5</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/figures/slides/dashboard_camera_395.png" alt="หน้ากล้องแยกเสาชิงช้า"><br><sub>กล้องแยกเสาชิงช้า: จำนวนรถรายชั่วโมงเทียบ PM2.5</sub></td>
-    <td width="50%"><img src="docs/figures/slides/dashboard_insights_pm25.png" alt="หน้าข้อค้นพบส่วน PM2.5 และ Traffy"><br><sub>ข้อค้นพบ: จราจรกับ PM2.5 และเรื่องร้องเรียน</sub></td>
+    <td width="50%"><img src="docs/figures/slides/dashboard_compare_en.png" alt="Comparing the two directions in front of Big C Lat Phrao"><br><sub>Compare: the two directions in front of Big C Lat Phrao</sub></td>
+    <td width="50%"><img src="docs/figures/slides/dashboard_insights_pm25_en.png" alt="Findings page, PM2.5 and Traffy section"><br><sub>Findings: traffic, PM2.5 and complaints</sub></td>
   </tr>
 </table>
 
-## สถาปัตยกรรม
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[ภาพ CCTV<br/>100 กล้อง · 61,319 ภาพ] --> B[ตรวจคุณภาพภาพ<br/>ภาพเสีย · ภาพเพี้ยน]
-    A --> C[Computer Vision<br/>ROI + YOLO26s fine-tuned]
-    D[Web scraping 5 แหล่ง<br/>Open-Meteo · Air Quality<br/>OSM Overpass · Sunrise-Sunset<br/>Traffy Fondue] --> E
-    B --> E[Data Engineering<br/>ตาราง gold<br/>images · camera_hour · cameras]
+    A[CCTV frames<br/>100 cameras · 61,319 frames] --> B[Image quality checks<br/>blank · distorted frames]
+    A --> C[Computer vision<br/>ROI + fine-tuned YOLO26s]
+    D[Web scraping, 5 sources<br/>Open-Meteo · Air Quality<br/>OSM Overpass · Sunrise-Sunset<br/>Traffy Fondue] --> E
+    B --> E[Data engineering<br/>gold tables<br/>images · camera_hour · cameras]
     C --> E
-    E --> F[Data Science<br/>permutation test · K-means]
-    E --> G[BI Dashboard<br/>Next.js]
-    F --> H[Insights 4 ข้อ]
+    E --> F[Data science<br/>permutation tests · K-means]
+    E --> G[BI dashboard<br/>Next.js]
+    F --> H[4 insights]
     F --> G
 ```
 
-| ส่วน | รายละเอียด | เอกสาร |
+| Component | Details | Docs |
 |---|---|---|
-| Web scraping | 5 แหล่ง เกินขั้นต่ำ 3 แหล่ง ทุก request ผ่าน `CachedClient` ที่ retry และเก็บคำตอบดิบ รันซ้ำแบบไม่ต่อเน็ตได้ | [external_data.md](docs/external_data.md) |
-| Data Engineering | ภาพเสียติดธงแทนการลบ ชั่วโมงที่ไม่มีภาพปล่อยว่างไม่เติมศูนย์ ตาราง gold 3 ชุด | [data_engineering.md](docs/data_engineering.md) |
-| Computer Vision | ROI ครบ 100 กล้อง fine-tune YOLO26s มีคิวให้คนตรวจภาพที่โมเดลไม่มั่นใจ | [computer_vision.md](docs/computer_vision.md) |
-| Data Science | 4 คำถาม ทดสอบด้วย permutation test และเลือกจำนวนกลุ่มด้วย silhouette | [โน้ตบุ๊ก](notebooks/traffic_data_science.ipynb) |
-| BI Dashboard | 5 หน้า ตัวเลขบนหน้าจอมีสคริปต์เช็กเทียบกับ pandas | [dashboard/README.md](dashboard/README.md) |
+| Web scraping | 5 sources, above the brief's minimum of 3. Every request goes through `CachedClient`, which retries and stores raw responses, so runs are reproducible offline | [external_data.md](docs/external_data.md) |
+| Data engineering | Bad frames are flagged, not deleted; hours without frames stay empty instead of becoming zero; 3 gold tables | [data_engineering.md](docs/data_engineering.md) |
+| Computer vision | ROIs for all 100 cameras, a fine-tuned YOLO26s and a human-review queue for low-confidence frames | [computer_vision.md](docs/computer_vision.md) |
+| Data science | 4 questions tested with permutation tests; the number of groups chosen with silhouette | [notebook](notebooks/traffic_data_science.ipynb) |
+| BI dashboard | 5 pages; a script checks the numbers on screen against pandas | [dashboard/README.md](dashboard/README.md) |
 
-## เริ่มต้นใช้งาน
+## Getting started
 
 ```bash
 git clone https://github.com/E3-Embed/bkk-cctv-dsde.git
@@ -142,10 +140,10 @@ cd bkk-cctv-dsde
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-make pipeline          # ข้อมูลภายนอก (cache) → ตาราง gold → notebook → dashboard → tests → ตรวจว่าตัวเลขไม่เปลี่ยน
+make pipeline          # external data (cache) → gold tables → notebook → dashboard → tests → check the numbers are unchanged
 ```
 
-เปิด dashboard:
+Run the dashboard:
 
 ```bash
 cd dashboard
@@ -153,28 +151,28 @@ npm ci
 npm run dev            # http://localhost:3000
 ```
 
-ภาพ CCTV ต้นฉบับและ model weights ไม่ได้เก็บใน git ไม่จำเป็นสำหรับ `make pipeline` เพราะผลนับรถ commit ไว้แล้ว
-วิธีรันโมเดลกับภาพเอง การ annotate และรายละเอียดตารางทั้งหมดอยู่ใน [คู่มือสำหรับนักพัฒนา](docs/developer_guide.md)
+The original CCTV frames and model weights are not stored in git. `make pipeline` does not need them, because the vehicle counts are committed.
+Running the model on images yourself, annotation and every table are covered in the [developer guide](docs/developer_guide.md).
 
-## ทีม
+## Team
 
-| ชื่อ | หน้าที่ |
+| Name | Role |
 |---|---|
-| นรินธร ยางงาม | หัวหน้าโปรเจกต์ · Web scraping และข้อมูลภายนอก 5 แหล่ง · รวมทุกส่วนเข้าด้วยกัน |
+| นรินธร ยางงาม | Project lead · web scraping and the 5 external sources · integration of all components |
 | รชาทัช บุญพัฒน์ | Data cleaning |
-| กษิดิศ ประจงการ | Data engineering · Computer vision |
-| ฐากูร นันตสุวรรณ | Data science · Insights |
-| อธิปัตย์ สาระมาศ | Data science · Insights |
+| กษิดิศ ประจงการ | Data engineering · computer vision |
+| ฐากูร นันตสุวรรณ | Data science · insights |
+| อธิปัตย์ สาระมาศ | Data science · insights |
 | ปุณยวีร์ พัฒนประดิษฐ์ | BI dashboard UI |
 
-## ข้อจำกัด
+## Limitations
 
-- ภาพนิ่งบอกจำนวนรถที่เห็นในเฟรม ณ เวลาถ่าย ไม่ได้บอกความเร็วหรือจำนวนรถที่วิ่งผ่านต่อชั่วโมง
-- มุมกล้องและขนาดถนนในภาพต่างกัน จึงเทียบภายในกล้องเดียวกันเป็นหลัก
-- ข้อมูลมีสัปดาห์เดียว และ PM2.5 กับฝนเป็นค่ากริดจากโมเดลระดับพื้นที่ ไม่ใช่เซนเซอร์ริมถนน
+- A still frame shows how many vehicles are visible at that moment, not their speed or how many pass per hour.
+- Camera angles and the amount of road in view differ, so comparisons are mainly made within the same camera.
+- The data covers one week, and PM2.5 and rain are gridded model values for the area, not roadside sensors.
 
-## เอกสารเพิ่มเติม
+## Further reading
 
-- [รายงานข้อค้นพบฉบับเต็ม](reports/traffic_insights.md) วิธีวิเคราะห์ การตีความ และการนำไปต่อยอด
-- [คู่มือสำหรับนักพัฒนา](docs/developer_guide.md) ข้อมูล ผลนับรถ CV pipeline การ annotate ผล baseline และโครงสร้าง repo
-- [ข้อมูลภายนอก](docs/external_data.md) · [Data engineering](docs/data_engineering.md) · [Computer vision](docs/computer_vision.md) · [Annotation และ evaluation](docs/annotation_evaluation.md)
+- [Full findings report](reports/traffic_insights.md) (in Thai): methods, interpretation and next steps
+- [Developer guide](docs/developer_guide.md): data, vehicle counts, the CV pipeline, annotation, baseline results and repo layout
+- Component docs (in Thai): [external data](docs/external_data.md) · [data engineering](docs/data_engineering.md) · [computer vision](docs/computer_vision.md) · [annotation and evaluation](docs/annotation_evaluation.md)
