@@ -35,17 +35,6 @@ DSDE 2110403 Data Science and Data Engineering · จุฬาลงกรณ์
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | **99** | **60,204** | **11,200** | **5** | **1,127** | **88** |
 
-## ลิงก์ส่งงาน
-
-| รายการ | ลิงก์ |
-|---|---|
-| วิดีโอนำเสนอ (YouTube) | _TODO: ใส่ลิงก์_ |
-| Google Drive (source code + slides PDF) | _TODO: ใส่ลิงก์_ |
-| BI Dashboard | รันในเครื่องได้ตาม [วิธีรัน](#เริ่มต้นใช้งาน) |
-
-ไฟล์ zip ของ source code สร้างด้วย `bash scripts/package_submission.sh` ได้ที่ `dist/bkk-cctv-dsde-source.zip`
-(เฉพาะไฟล์ที่ commit ไว้ ไม่มีภาพ CCTV, `node_modules` และ `.next`)
-
 ## ผลลัพธ์
 
 ตัวเลขทั้งหมดมาจาก [รายงานข้อค้นพบ](reports/traffic_insights.md) และ [โน้ตบุ๊กวิเคราะห์](notebooks/traffic_data_science.ipynb)
@@ -169,14 +158,14 @@ npm run dev            # http://localhost:3000
 
 ## ทีม
 
-| ชื่อ | รหัสนิสิต | หน้าที่ |
-|---|---|---|
-| นรินธร ยางงาม | 6833136121 | หัวหน้าโปรเจกต์ · Web scraping และข้อมูลภายนอก 5 แหล่ง · รวมทุกส่วนเข้าด้วยกัน |
-| รชาทัช บุญพัฒน์ | 6833230421 | Data cleaning |
-| กษิดิศ ประจงการ | 6833008521 | Data engineering · Computer vision |
-| ฐากูร นันตสุวรรณ | 6833060021 | Data science · Insights |
-| อธิปัตย์ สาระมาศ | 6833282021 | Data science · Insights |
-| ปุณยวีร์ พัฒนประดิษฐ์ | 6833170421 | BI dashboard UI |
+| ชื่อ | หน้าที่ |
+|---|---|
+| นรินธร ยางงาม | หัวหน้าโปรเจกต์ · Web scraping และข้อมูลภายนอก 5 แหล่ง · รวมทุกส่วนเข้าด้วยกัน |
+| รชาทัช บุญพัฒน์ | Data cleaning |
+| กษิดิศ ประจงการ | Data engineering · Computer vision |
+| ฐากูร นันตสุวรรณ | Data science · Insights |
+| อธิปัตย์ สาระมาศ | Data science · Insights |
+| ปุณยวีร์ พัฒนประดิษฐ์ | BI dashboard UI |
 
 ## ข้อจำกัด
 
